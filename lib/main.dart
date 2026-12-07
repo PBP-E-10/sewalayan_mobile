@@ -8,17 +8,22 @@ import 'core/theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/login_screen.dart';
+import 'features/items/item_list_screen.dart';
+import 'features/items/item_provider.dart';
+import 'features/items/item_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final apiClient = ApiClient();
   final authService = AuthService(apiClient: apiClient);
   final authProvider = AuthProvider(authService)..restoreSession();
+  final itemService = ItemService(apiClient: apiClient);
 
   runApp(
     SewalayanApp(
       apiClient: apiClient,
       authProvider: authProvider,
+      itemService: itemService,
     ),
   );
 }
@@ -27,11 +32,13 @@ class SewalayanApp extends StatelessWidget {
   const SewalayanApp({
     required this.apiClient,
     required this.authProvider,
+    required this.itemService,
     super.key,
   });
 
   final ApiClient apiClient;
   final AuthProvider authProvider;
+  final ItemService itemService;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +46,9 @@ class SewalayanApp extends StatelessWidget {
       providers: [
         Provider<ApiClient>.value(value: apiClient),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+        ChangeNotifierProvider<ItemProvider>(
+          create: (_) => ItemProvider(itemService: itemService),
+        ),
       ],
       child: MaterialApp(
         title: appName,
@@ -46,16 +56,17 @@ class SewalayanApp extends StatelessWidget {
         theme: buildSewalayanTheme(),
         initialRoute: AppRoutes.home,
         routes: {
-          AppRoutes.home: (_) => const _AuthPreviewHome(),
+          AppRoutes.home: (_) => const _SewalayanHome(),
           AppRoutes.login: (_) => const LoginScreen(),
+          AppRoutes.items: (_) => const ItemListScreen(),
         },
       ),
     );
   }
 }
 
-class _AuthPreviewHome extends StatelessWidget {
-  const _AuthPreviewHome();
+class _SewalayanHome extends StatelessWidget {
+  const _SewalayanHome();
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +95,14 @@ class _AuthPreviewHome extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(context).pushNamed(AppRoutes.items);
+                },
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const Text('Lihat Katalog Barang'),
+              ),
+              const SizedBox(height: 12),
               if (auth.isAuthenticated)
                 OutlinedButton.icon(
                   onPressed: auth.logout,
@@ -91,7 +110,7 @@ class _AuthPreviewHome extends StatelessWidget {
                   label: const Text('Keluar'),
                 )
               else
-                FilledButton.icon(
+                OutlinedButton.icon(
                   onPressed: () {
                     Navigator.of(context).pushNamed(AppRoutes.login);
                   },
