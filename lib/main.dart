@@ -1,25 +1,36 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:sewalayan_mobile/home.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'core/api_client.dart';
+import 'core/config.dart';
+import 'core/theme.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(SewalayanApp(apiClient: ApiClient()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SewalayanApp extends StatelessWidget {
+  const SewalayanApp({
+    required this.apiClient,
+    super.key,
+  });
+
+  final ApiClient apiClient;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sewalayan',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo,
-          secondary: Colors.amber[700],
+    return Provider<ApiClient>.value(
+      value: apiClient,
+      child: MaterialApp(
+        title: appName,
+        debugShowCheckedModeBanner: false,
+        theme: buildSewalayanTheme(),
+        home: const Scaffold(
+          body: Center(
+            child: Text(appName),
+          ),
         ),
-        useMaterial3: true,
       ),
-      home: HomePage(),
     );
   }
 }
