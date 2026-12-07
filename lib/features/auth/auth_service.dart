@@ -5,16 +5,15 @@ import '../../core/api_exception.dart';
 
 class AuthService {
   AuthService({
-    required ApiClient apiClient,
+    required this._apiClient,
     FlutterSecureStorage? secureStorage,
-  })  : _apiClient = apiClient,
-        _storage = secureStorage ?? const FlutterSecureStorage();
-
-  static const String _tokenKey = 'sewalayan_auth_token';
-  static const String _usernameKey = 'sewalayan_auth_username';
+  }) : _storage = secureStorage ?? const FlutterSecureStorage();
 
   final ApiClient _apiClient;
   final FlutterSecureStorage _storage;
+
+  static const String _tokenKey = 'sewalayan_auth_token';
+  static const String _usernameKey = 'sewalayan_auth_username';
 
   Future<String?> readSavedToken() async {
     final token = await _storage.read(key: _tokenKey);
