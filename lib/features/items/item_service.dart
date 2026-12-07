@@ -3,7 +3,7 @@ import '../../core/api_exception.dart';
 import 'item_model.dart';
 
 class ItemService {
-  ItemService({required ApiClient apiClient}) : _apiClient = apiClient;
+  ItemService({required this._apiClient});
 
   final ApiClient _apiClient;
 
