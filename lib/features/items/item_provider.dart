@@ -5,7 +5,7 @@ import 'item_model.dart';
 import 'item_service.dart';
 
 class ItemProvider extends ChangeNotifier {
-  ItemProvider({required ItemService itemService}) : _itemService = itemService;
+  ItemProvider({required this._itemService});
 
   final ItemService _itemService;
 
