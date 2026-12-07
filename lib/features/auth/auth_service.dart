@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../../core/api_client.dart';
-import '../../../core/api_exception.dart';
+import '../../core/api_client.dart';
+import '../../core/api_exception.dart';
 
 class AuthService {
   AuthService({

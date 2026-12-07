@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../core/api_exception.dart';
+import '../../core/api_exception.dart';
 import 'auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
