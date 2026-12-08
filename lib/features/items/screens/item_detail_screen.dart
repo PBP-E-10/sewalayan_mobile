@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../auth/auth_guard.dart';
 import '../../auth/auth_provider.dart';
+import '../../feedback/widgets/item_review_section.dart';
 import '../item_adapters.dart';
 import '../item_form_data.dart';
 import '../item_model.dart';
@@ -231,6 +232,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 20),
+          ItemReviewSection(itemId: item.id),
         ],
       ),
       bottomSheet: Container(
