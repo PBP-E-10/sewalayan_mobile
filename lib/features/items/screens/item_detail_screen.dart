@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/rental_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
+import '../../feedback/widgets/item_review_section.dart';
 
 class ItemDetailScreen extends StatelessWidget {
   final String itemId;
@@ -171,6 +172,8 @@ class ItemDetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 20),
+              ItemReviewSection(itemId: item.id),
             ],
           ),
           bottomSheet: Container(
