@@ -7,6 +7,7 @@ class Item {
     required this.name,
     required this.description,
     required this.rentalPricePerDay,
+    this.priceInput,
     this.categoryId,
     this.category = '',
     this.location = '',
@@ -24,6 +25,7 @@ class Item {
   final String name;
   final String description;
   final int rentalPricePerDay;
+  final String? priceInput;
   final int? categoryId;
   final String category; // nama kategori (dari category_name)
   final String location;
@@ -68,6 +70,7 @@ class Item {
       name: (json['name'] ?? json['title'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
       rentalPricePerDay: parsedPrice,
+      priceInput: rawPrice.toString(),
       categoryId: categoryId,
       category: (json['category_name'] ?? '').toString(),
       location: (json['location'] ?? '').toString(),
@@ -89,7 +92,7 @@ class Item {
 
   static double? _toDouble(dynamic value) {
     if (value == null) return null;
-    if (value is num) return value.toDouble();
-    return double.tryParse(value.toString());
+    final parsed = double.tryParse(value.toString());
+    return parsed != null && parsed.isFinite ? parsed : null;
   }
 }

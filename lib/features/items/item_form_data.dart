@@ -15,8 +15,9 @@ String conditionGrade(Map<String, int> scores) {
     return 'Tidak Layak Disewakan';
   }
   if (function == 2) return 'Grade D — Cukup';
-  if (scores.values.every((score) => score == 4))
+  if (scores.values.every((score) => score == 4)) {
     return 'Grade A — Seperti Baru';
+  }
   if (function == 4 &&
       safety == 4 &&
       scores['physical_score']! >= 3 &&

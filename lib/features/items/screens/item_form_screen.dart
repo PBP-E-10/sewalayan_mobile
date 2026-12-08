@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -38,6 +39,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   int? _category;
   late bool _available;
   bool _saving = false;
+  bool _pickingPhoto = false;
+  XFile? _photo;
   String? _message;
   Map<String, String> _errors = {};
 
@@ -49,7 +52,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       'name': TextEditingController(text: item?.name),
       'description': TextEditingController(text: item?.description),
       'price_per_day': TextEditingController(
-        text: item?.rentalPricePerDay.toString(),
+        text: item?.priceInput ?? item?.rentalPricePerDay.toString(),
       ),
       'location': TextEditingController(text: item?.location),
     };
@@ -89,6 +92,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       try {
         await context.read<ItemService>().saveItem(
           id: widget.item?.id,
+          photoPath: _photo?.path,
           token: token,
           fields: {
             for (final entry in _fields.entries)
@@ -116,6 +120,24 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    setState(() => _pickingPhoto = true);
+    try {
+      final photo = await ImagePicker().pickImage(source: source, maxWidth: 1600);
+      if (mounted && photo != null) {
+        setState(() {
+          _photo = photo;
+          _errors.remove('image');
+          _message = null;
+        });
+      }
+    } on Exception {
+      if (mounted) setState(() => _message = 'Foto gagal dibuka. Coba lagi.');
+    } finally {
+      if (mounted) setState(() => _pickingPhoto = false);
     }
   }
 
@@ -241,6 +263,31 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                       ? null
                       : (value) => setState(() => _available = value),
                 ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _saving || _pickingPhoto ? null : () => _pickPhoto(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Galeri'),
+                    ),
+                    TextButton.icon(
+                      onPressed: _saving || _pickingPhoto ? null : () => _pickPhoto(ImageSource.camera),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Kamera'),
+                    ),
+                    if (_photo != null)
+                      TextButton(
+                        onPressed: _saving ? null : () => setState(() {
+                          _photo = null;
+                          _errors.remove('image');
+                        }),
+                        child: const Text('Batalkan foto baru'),
+                      ),
+                  ],
+                ),
+                if (_photo case final photo?) Text(photo.name),
+                if (_errors['image'] case final message?) Text(message),
                 if (_message case final message?)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -252,7 +299,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     ),
                   ),
                 ElevatedButton(
-                  onPressed: _saving ? null : _save,
+                  onPressed: _saving || _pickingPhoto ? null : _save,
                   child: Text(_saving ? 'Menyimpan…' : 'Simpan'),
                 ),
               ],
