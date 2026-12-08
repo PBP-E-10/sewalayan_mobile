@@ -12,6 +12,8 @@ import 'features/items/item_list_screen.dart';
 import 'features/items/item_provider.dart';
 import 'features/items/item_service.dart';
 import 'features/profile/screens/profile.dart';
+import 'features/profile/profile_provider.dart';
+import 'features/profile/profile_service.dart';
 import 'home.dart';
 
 void main() {
@@ -50,6 +52,11 @@ class SewalayanApp extends StatelessWidget {
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<ItemProvider>(
           create: (_) => ItemProvider(itemService: itemService),
+        ),
+        ChangeNotifierProvider<ProfileProvider>(
+          create: (_) => ProfileProvider(
+            profileService: ProfileService(apiClient: apiClient),
+          ),
         ),
       ],
       child: MaterialApp(
