@@ -8,7 +8,9 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/login_screen.dart';
+
 import 'package:sewalayan_mobile/features/items/screens/catalog_screen.dart';
+
 import 'features/items/item_provider.dart';
 import 'features/items/item_service.dart';
 import 'features/profile/screens/profile.dart';
@@ -49,7 +51,12 @@ class SewalayanApp extends StatelessWidget {
         Provider<ApiClient>.value(value: apiClient),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<ItemProvider>(
-          create: (_) => ItemProvider(itemService: itemService),
+          lazy: false,
+          create: (_) => ItemProvider(
+            itemService: itemService,
+            tokenReader: () => authProvider.token,
+            onUnauthorized: authProvider.logout,
+          )..loadItems(),
         ),
       ],
       child: MaterialApp(
@@ -76,9 +83,7 @@ class _SewalayanHome extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
 
     if (auth.isInitializing) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return const HomeScreen();

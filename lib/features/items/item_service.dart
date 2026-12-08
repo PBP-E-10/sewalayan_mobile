@@ -8,10 +8,7 @@ class ItemService {
   final ApiClient _apiClient;
 
   Future<List<Item>> fetchItems({String? token}) async {
-    final decoded = await _apiClient.get(
-      '/api/v1/items/',
-      token: token,
-    );
+    final decoded = await _apiClient.get('/api/v1/items/', token: token);
 
     final List<dynamic> rawList;
     if (decoded is List<dynamic>) {
@@ -35,14 +32,8 @@ class ItemService {
     return items;
   }
 
-  Future<Item> fetchItemDetail({
-    required String id,
-    String? token,
-  }) async {
-    final decoded = await _apiClient.get(
-      '/api/v1/items/$id/',
-      token: token,
-    );
+  Future<Item> fetchItemDetail({required String id, String? token}) async {
+    final decoded = await _apiClient.get('/api/v1/items/$id/', token: token);
 
     if (decoded is! Map<String, dynamic>) {
       throw const ApiException(
@@ -52,5 +43,9 @@ class ItemService {
     }
 
     return Item.fromJson(decoded);
+  }
+
+  Future<void> deleteItem({required String id, String? token}) async {
+    await _apiClient.delete('/api/v1/items/$id/', token: token);
   }
 }
