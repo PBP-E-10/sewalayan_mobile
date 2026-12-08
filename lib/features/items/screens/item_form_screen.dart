@@ -126,7 +126,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   Future<void> _pickPhoto(ImageSource source) async {
     setState(() => _pickingPhoto = true);
     try {
-      final photo = await ImagePicker().pickImage(source: source, maxWidth: 1600);
+      final photo = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+      );
       if (mounted && photo != null) {
         setState(() {
           _photo = photo;
@@ -267,21 +270,27 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   spacing: 8,
                   children: [
                     TextButton.icon(
-                      onPressed: _saving || _pickingPhoto ? null : () => _pickPhoto(ImageSource.gallery),
+                      onPressed: _saving || _pickingPhoto
+                          ? null
+                          : () => _pickPhoto(ImageSource.gallery),
                       icon: const Icon(Icons.photo_library_outlined),
                       label: const Text('Galeri'),
                     ),
                     TextButton.icon(
-                      onPressed: _saving || _pickingPhoto ? null : () => _pickPhoto(ImageSource.camera),
+                      onPressed: _saving || _pickingPhoto
+                          ? null
+                          : () => _pickPhoto(ImageSource.camera),
                       icon: const Icon(Icons.photo_camera_outlined),
                       label: const Text('Kamera'),
                     ),
                     if (_photo != null)
                       TextButton(
-                        onPressed: _saving ? null : () => setState(() {
-                          _photo = null;
-                          _errors.remove('image');
-                        }),
+                        onPressed: _saving
+                            ? null
+                            : () => setState(() {
+                                _photo = null;
+                                _errors.remove('image');
+                              }),
                         child: const Text('Batalkan foto baru'),
                       ),
                   ],

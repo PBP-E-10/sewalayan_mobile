@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'features/order/screens/item_rental_sheet.dart';
+
 import 'package:provider/provider.dart';
 
 import 'core/models/rental_models.dart';
@@ -267,8 +270,10 @@ class _BerandaTab extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) =>
-                                    ItemDetailScreen(itemId: item.id),
+                                builder: (_) => ItemDetailScreen(
+                                  itemId: item.id,
+                                  onRequestRental: openItemRentalSheet,
+                                ),
                               ),
                             );
                           },

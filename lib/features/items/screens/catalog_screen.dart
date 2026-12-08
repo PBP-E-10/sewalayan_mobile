@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../order/screens/item_rental_sheet.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
+import '../../../core/widgets/left_drawer.dart';
 import '../item_provider.dart';
 import '../widgets/item_card.dart';
 import 'item_detail_screen.dart';
@@ -26,6 +29,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final categories = ['Semua', ...provider.categoryNames];
 
     return Scaffold(
+      drawer: const LeftDrawer(),
       appBar: AppBar(
         title: const Text(
           'Katalog Barang',
@@ -50,6 +54,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               child: EmptyStateCard(
                 icon: Icons.cloud_off_outlined,
                 title: message,
+                subtitle: 'Tarik ulang data katalog dari server.',
                 actionLabel: 'Coba lagi',
                 onAction: provider.loadItems,
               ),
@@ -154,8 +159,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        ItemDetailScreen(itemId: item.id),
+                                    builder: (_) => ItemDetailScreen(
+                                      itemId: item.id,
+                                      onRequestRental: openItemRentalSheet,
+                                    ),
                                   ),
                                 );
                               },
