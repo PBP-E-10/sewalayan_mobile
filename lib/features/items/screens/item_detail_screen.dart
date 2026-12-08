@@ -1,3 +1,4 @@
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +12,7 @@ import '../item_form_data.dart';
 import '../item_model.dart';
 import '../item_provider.dart';
 import '../widgets/item_badges.dart';
+import '../widgets/item_location_map.dart';
 import 'item_form_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
@@ -164,6 +166,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                 ),
               ],
+            ),
+          ],
+          if (apiItem.hasCoordinates) ...[
+            const SizedBox(height: 16),
+            ItemLocationMap(
+              location: LatLng(apiItem.latitude!, apiItem.longitude!),
             ),
           ],
           if (apiItem.conditionGrade.isNotEmpty ||

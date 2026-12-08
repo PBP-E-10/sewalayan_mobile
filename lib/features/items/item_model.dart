@@ -39,7 +39,8 @@ class Item {
   final double? longitude;
 
   bool get canBeRented => isAvailable && !isRented;
-  bool get hasCoordinates => latitude != null && longitude != null;
+  bool get hasCoordinates =>
+      (latitude?.abs() ?? 91) <= 90 && (longitude?.abs() ?? 181) <= 180;
 
   factory Item.fromJson(Map<String, dynamic> json) {
     final rawPrice =
