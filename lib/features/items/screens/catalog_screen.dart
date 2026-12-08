@@ -55,7 +55,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Future<void> _refresh() async {
     _debounce?.cancel();
     final request = _fetch();
-    setState(() => _items = request);
+    setState(() {
+      _items = request;
+    });
     try {
       await request;
     } catch (_) {

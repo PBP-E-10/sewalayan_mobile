@@ -195,11 +195,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                         : 'Kategori gagal dimuat.',
                   ),
                   TextButton(
-                    onPressed: () => setState(
-                      () => _categories = context
+                    onPressed: () => setState(() {
+                      _categories = context
                           .read<ItemService>()
-                          .fetchCategories(),
-                    ),
+                          .fetchCategories();
+                    }),
                     child: const Text('Coba lagi'),
                   ),
                 ],
