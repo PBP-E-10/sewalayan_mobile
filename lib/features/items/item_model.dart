@@ -1,3 +1,5 @@
+import '../../core/config.dart';
+
 class Item {
   const Item({
     required this.id,
@@ -62,7 +64,9 @@ class Item {
       categoryId: categoryId,
       category: (json['category_name'] ?? '').toString(),
       location: (json['location'] ?? '').toString(),
-      imageUrl: (json['image_url'] ?? json['image'] ?? '').toString(),
+      imageUrl: resolveMediaUrl(
+        (json['image_url'] ?? json['image'] ?? '').toString(),
+      ),
       ownerUsername: ownerName,
       isAvailable: available,
       isRented: json['is_rented'] == true,

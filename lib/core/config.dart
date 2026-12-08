@@ -17,3 +17,16 @@ String _resolveBaseUrl() {
   }
   return 'https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id';
 }
+
+String resolveMediaUrl(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty) return '';
+  final uri = Uri.tryParse(value);
+  if (uri == null) return '';
+  final base = Uri.parse(apiBaseUrl);
+  if (!uri.hasScheme) return base.resolve(value).toString();
+  if (uri.host == base.host && uri.scheme != base.scheme) {
+    return uri.replace(scheme: base.scheme).toString();
+  }
+  return value;
+}
