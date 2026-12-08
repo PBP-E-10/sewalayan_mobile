@@ -41,8 +41,8 @@ class ItemLocationMap extends StatelessWidget {
                 ),
               ],
             ),
-            const SimpleAttributionWidget(
-              source: Text('OpenStreetMap contributors'),
+            SimpleAttributionLayer.singleLink(
+              text: '© OpenStreetMap contributors',
             ),
           ],
         ),
