@@ -57,3 +57,22 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 * **Admin:** Bertugas mengelola data platform, memantau dan memproses laporan pengguna, serta melakukan moderasi konten atau akun yang melanggar aturan demi menjaga keamanan dan kenyamanan ekosistem **Sewalayan**.
 
 ---
+
+## Integrasi mobile dan PWS
+
+Flutter menggunakan Django REST Framework di [PWS Sewalayan](https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id). Pengguna publik dapat membaca katalog dan detail. Aksi milik pengguna memakai token dari `POST /api/v1/auth/token/`. Pilihan kategori berasal dari `GET /api/v1/categories/`. Katalog dan situs web membaca data barang dari backend yang sama. Pembuatan memakai `POST /api/v1/items/`, sedangkan pembaruan dan penghapusan memakai `PATCH` dan `DELETE /api/v1/items/{id}/`. Foto opsional dikirim sebagai multipart. Django memvalidasi hak pemilik dan menghitung grade final.
+
+- [Wireframe sementara modul Item](docs/item-wireframe.html)
+- [Skrip demo integrasi web dan Flutter](docs/demo.md)
+- [Halaman GitHub Releases](https://github.com/PBP-E-10/sewalayan_mobile/releases)
+
+## Build Android
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+```
+
+APK lokal berada di `build/app/outputs/flutter-apk/app-release.apk`. Workflow `android` di `bitrise.yml` menyimpan APK sebagai `sewalayan.apk` pada tab artefak build.
