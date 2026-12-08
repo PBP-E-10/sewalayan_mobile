@@ -1,4 +1,5 @@
 import '../../core/config.dart';
+import 'item_form_data.dart';
 
 class Item {
   const Item({
@@ -14,6 +15,7 @@ class Item {
     this.isAvailable = true,
     this.isRented = false,
     this.conditionGrade = '',
+    this.scores = const {},
     this.latitude,
     this.longitude,
   });
@@ -30,6 +32,7 @@ class Item {
   final bool isAvailable;
   final bool isRented;
   final String conditionGrade;
+  final Map<String, int> scores;
   final double? latitude;
   final double? longitude;
 
@@ -75,6 +78,10 @@ class Item {
       isAvailable: available,
       isRented: json['is_rented'] == true,
       conditionGrade: (json['condition_grade'] ?? '').toString(),
+      scores: Map.unmodifiable({
+        for (final key in itemScoreLabels.keys)
+          if (int.tryParse('${json[key]}') case final int score) key: score,
+      }),
       latitude: _toDouble(json['latitude']),
       longitude: _toDouble(json['longitude']),
     );
