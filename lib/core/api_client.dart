@@ -12,7 +12,7 @@ class ApiClient {
     String? baseUrl,
     this.timeout = const Duration(seconds: 20),
   })  : _client = client ?? http.Client(),
-        baseUrl = baseUrl ?? apiBaseUrl;
+        baseUrl = baseUrl ?? apiRequestBaseUrl;
 
   final http.Client _client;
   final String baseUrl;

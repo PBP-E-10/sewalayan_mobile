@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 const String appName = 'Sewalayan';
 
 const String _envBaseUrl = String.fromEnvironment('BASE_URL');
@@ -7,6 +9,13 @@ const String _envLegacyApiBaseUrl = String.fromEnvironment('API_BASE_URL');
 /// Default mengarah ke server PWS; bisa ditimpa saat run/build dengan:
 /// --dart-define=BASE_URL=http://10.0.2.2:8000
 final String apiBaseUrl = _resolveBaseUrl();
+final String apiRequestBaseUrl =
+    kIsWeb &&
+        kDebugMode &&
+        _envBaseUrl.trim().isEmpty &&
+        _envLegacyApiBaseUrl.trim().isEmpty
+    ? Uri.base.origin
+    : apiBaseUrl;
 
 String _resolveBaseUrl() {
   if (_envBaseUrl.trim().isNotEmpty) {

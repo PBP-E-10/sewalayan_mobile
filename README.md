@@ -76,3 +76,13 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
 ```
 
 APK lokal berada di `build/app/outputs/flutter-apk/app-release.apk`. Workflow `android` di `bitrise.yml` menyimpan APK sebagai `sewalayan.apk` pada tab artefak build.
+
+## Pengembangan di Chrome
+
+Jalankan `flutter run -d chrome` dari branch `refactor/item-ui-use-api`.
+Server dev Flutter meneruskan permintaan `/api/v1/` ke PWS melalui
+`web_dev_config.yaml`, sehingga Chrome mengakses API dari origin yang sama
+dengan aplikasi. Gunakan konfigurasi default ini saat menguji PWS di Chrome.
+`BASE_URL` atau `API_BASE_URL` mengarahkan aplikasi langsung ke backend pilihanmu.
+Untuk hosting Flutter Web di produksi, backend atau reverse proxy hosting perlu
+mendukung origin situs web tersebut.
