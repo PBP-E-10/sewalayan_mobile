@@ -27,9 +27,18 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final statusText = item.isAvailable ? 'Tersedia' : 'Disewa';
-    final statusColor =
-        item.isAvailable ? Colors.green.shade700 : Colors.grey.shade700;
+    final String statusText;
+    final Color statusColor;
+    if (item.isRented) {
+      statusText = 'Disewa';
+      statusColor = Colors.orange.shade800;
+    } else if (!item.isAvailable) {
+      statusText = 'Tidak tersedia';
+      statusColor = Colors.grey.shade700;
+    } else {
+      statusText = 'Tersedia';
+      statusColor = Colors.green.shade700;
+    }
 
     return Card(
       clipBehavior: Clip.antiAlias,
