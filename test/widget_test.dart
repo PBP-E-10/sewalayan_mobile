@@ -63,4 +63,39 @@ void main() {
     expect(queries, contains('kamera'));
     expect(find.text('Barang tidak ditemukan'), findsOneWidget);
   });
+
+  testWidgets(
+    'katalog dan beranda membaca barang baru saat tab dibuka kembali',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      var items = '[]';
+      final api = ApiClient(
+        client: MockClient((request) async {
+          return http.Response(
+            request.url.path == '/api/v1/items/' ? items : '[]',
+            200,
+          );
+        }),
+      );
+      final auth = AuthProvider(AuthService(apiClient: api));
+      await auth.restoreSession();
+      await tester.pumpWidget(
+        SewalayanApp(
+          apiClient: api,
+          authProvider: auth,
+          itemService: ItemService(apiClient: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      items = '[{"id":101,"name":"Barang baru dari web","price_per_day":"25000.00"}]';
+      await tester.tap(find.text('Katalog'));
+      await tester.pumpAndSettle();
+      expect(find.text('Barang baru dari web'), findsOneWidget);
+
+      await tester.tap(find.text('Beranda'));
+      await tester.pumpAndSettle();
+      expect(find.text('Barang baru dari web'), findsOneWidget);
+    },
+  );
 }

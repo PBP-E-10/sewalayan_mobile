@@ -24,16 +24,37 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_currentIndex == 0 && ModalRoute.of(context)?.isCurrent == true) {
+          context.read<ItemProvider>().loadItems();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   void _switchTab(int index) {
+    if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
+    if (index == 0) context.read<ItemProvider>().loadItems();
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       _BerandaTab(onSwitchTab: _switchTab),
-      const CatalogScreen(),
+      CatalogScreen(isActive: _currentIndex == 1),
       const OrderScreen(),
       const ProfileScreen(),
     ];
@@ -93,7 +114,8 @@ class _BerandaTab extends StatelessWidget {
       builder: (context, _) {
         final store = RentalStore.instance;
         final user = store.currentUser;
-        final items = context.watch<ItemProvider>().allItems;
+        final itemProvider = context.watch<ItemProvider>();
+        final items = itemProvider.allItems;
         final activeOrders = store.orders
             .where((o) => o.status == OrderStatus.berlangsung)
             .length;
@@ -250,7 +272,17 @@ class _BerandaTab extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              if (items.isEmpty)
+              if (items.isEmpty && itemProvider.isLoading)
+                const Center(child: CircularProgressIndicator())
+              else if (items.isEmpty && itemProvider.errorMessage != null)
+                EmptyStateCard(
+                  icon: Icons.cloud_off_outlined,
+                  title: 'Barang gagal dimuat',
+                  subtitle: itemProvider.errorMessage!,
+                  actionLabel: 'Coba lagi',
+                  onAction: itemProvider.loadItems,
+                )
+              else if (items.isEmpty)
                 EmptyStateCard(
                   icon: Icons.inventory_2_outlined,
                   title: 'Belum ada barang tersedia',

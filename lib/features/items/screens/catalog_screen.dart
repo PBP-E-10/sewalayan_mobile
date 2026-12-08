@@ -19,7 +19,9 @@ import 'item_detail_screen.dart';
 import 'item_form_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({super.key, this.isActive = true});
+
+  final bool isActive;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -28,6 +30,7 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   late Future<List<Item>> _items;
   late Future<List<ItemCategory>> _categories;
+  late final AppLifecycleListener _lifecycle;
   Timer? _debounce;
   String _query = '';
   int? _category;
@@ -38,11 +41,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.initState();
     _items = _fetch();
     _categories = context.read<ItemService>().fetchCategories();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (widget.isActive && ModalRoute.of(context)?.isCurrent == true) {
+          _refresh();
+        }
+      },
+    );
+  }
+
+  @override
+  void didUpdateWidget(CatalogScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) _refresh();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 
