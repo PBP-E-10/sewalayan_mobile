@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/models/rental_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
@@ -38,10 +39,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
         builder: (context, _) {
           final allItems = RentalStore.instance.items;
           final filtered = allItems.where((item) {
-            final matchesCat = _selectedCategory == 'Semua' ||
+            final matchesCat =
+                _selectedCategory == 'Semua' ||
                 item.category == _selectedCategory;
             final q = _searchQuery.toLowerCase();
-            final matchesSearch = q.isEmpty ||
+            final matchesSearch =
+                q.isEmpty ||
                 item.name.toLowerCase().contains(q) ||
                 item.location.toLowerCase().contains(q) ||
                 item.category.toLowerCase().contains(q);
@@ -82,10 +85,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         color: selected ? AppColors.primary : AppColors.border,
                       ),
                       labelStyle: TextStyle(
-                        color: selected ? AppColors.onPrimary
+                        color: selected
+                            ? AppColors.onPrimary
                             : AppColors.textSecondary,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.normal,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                       onSelected: (_) =>
                           setState(() => _selectedCategory = cat),
@@ -107,8 +112,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             subtitle: allItems.isEmpty
                                 ? 'Tekan tombol Tambah di bawah untuk memasukkan barang pertama.'
                                 : 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
-                            actionLabel:
-                                allItems.isEmpty ? 'Tambah Barang' : null,
+                            actionLabel: allItems.isEmpty
+                                ? 'Tambah Barang'
+                                : null,
                             onAction: allItems.isEmpty
                                 ? () => showItemFormSheet(context)
                                 : null,

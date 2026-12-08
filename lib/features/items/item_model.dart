@@ -38,7 +38,10 @@ class Item {
 
   factory Item.fromJson(Map<String, dynamic> json) {
     final rawPrice =
-        json['price_per_day'] ?? json['rental_price_per_day'] ?? json['price'] ?? 0;
+        json['price_per_day'] ??
+        json['rental_price_per_day'] ??
+        json['price'] ??
+        0;
     // DRF mengirim DecimalField sebagai string, mis. "75000.00".
     final parsedPrice = (_toDouble(rawPrice) ?? 0).round();
 
@@ -53,8 +56,9 @@ class Item {
         : rawAvailable.toString().toLowerCase() == 'true';
 
     final rawCategory = json['category'];
-    final categoryId =
-        rawCategory is int ? rawCategory : int.tryParse('${rawCategory ?? ''}');
+    final categoryId = rawCategory is int
+        ? rawCategory
+        : int.tryParse('${rawCategory ?? ''}');
 
     return Item(
       id: (json['id'] ?? '').toString(),
