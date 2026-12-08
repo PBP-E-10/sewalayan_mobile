@@ -49,6 +49,7 @@ class SewalayanApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: apiClient),
+        Provider<ItemService>.value(value: itemService),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<ItemProvider>(
           lazy: false,

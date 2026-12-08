@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/models/rental_models.dart';
+import 'package:provider/provider.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
+import '../item_provider.dart';
+import '../widgets/item_card.dart';
 import 'item_detail_screen.dart';
+import 'item_form_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -18,7 +22,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ['Semua', ...itemCategories];
+    final provider = context.watch<ItemProvider>();
+    final categories = ['Semua', ...provider.categoryNames];
 
     return Scaffold(
       appBar: AppBar(
@@ -28,16 +33,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showItemFormSheet(context),
+        onPressed: () => openItemForm(context),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Tambah'),
       ),
-      body: ListenableBuilder(
-        listenable: RentalStore.instance,
-        builder: (context, _) {
-          final allItems = RentalStore.instance.items;
+      body: Builder(
+        builder: (context) {
+          final allItems = provider.allItems;
+          if (provider.isLoading && allItems.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (provider.errorMessage case final message?) {
+            return Center(
+              child: EmptyStateCard(
+                icon: Icons.cloud_off_outlined,
+                title: message,
+                actionLabel: 'Coba lagi',
+                onAction: provider.loadItems,
+              ),
+            );
+          }
           final filtered = allItems.where((item) {
             final matchesCat =
                 _selectedCategory == 'Semua' ||
@@ -100,47 +117,52 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
               const SizedBox(height: 14),
               Expanded(
-                child: filtered.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Center(
-                          child: EmptyStateCard(
-                            icon: Icons.storefront_outlined,
-                            title: allItems.isEmpty
-                                ? 'Katalog masih kosong'
-                                : 'Barang tidak ditemukan',
-                            subtitle: allItems.isEmpty
-                                ? 'Tekan tombol Tambah di bawah untuk memasukkan barang pertama.'
-                                : 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
-                            actionLabel: allItems.isEmpty
-                                ? 'Tambah Barang'
-                                : null,
-                            onAction: allItems.isEmpty
-                                ? () => showItemFormSheet(context)
-                                : null,
+                child: RefreshIndicator(
+                  onRefresh: provider.loadItems,
+                  child: filtered.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Center(
+                            child: EmptyStateCard(
+                              icon: Icons.storefront_outlined,
+                              title: allItems.isEmpty
+                                  ? 'Katalog masih kosong'
+                                  : 'Barang tidak ditemukan',
+                              subtitle: allItems.isEmpty
+                                  ? 'Tekan tombol Tambah di bawah untuk memasukkan barang pertama.'
+                                  : 'Coba ubah kata kunci pencarian atau pilih kategori lain.',
+                              actionLabel: allItems.isEmpty
+                                  ? 'Tambah Barang'
+                                  : null,
+                              onAction: allItems.isEmpty
+                                  ? () => openItemForm(context)
+                                  : null,
+                            ),
                           ),
+                        )
+                      : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 88),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = filtered[index];
+                            return ItemCard(
+                              item: item,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ItemDetailScreen(itemId: item.id),
+                                  ),
+                                );
+                              },
+                            );
+                          },
                         ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 88),
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = filtered[index];
-                          return RentalItemCard(
-                            item: item,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      ItemDetailScreen(itemId: item.id),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+                ),
               ),
             ],
           );

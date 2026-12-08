@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
 import 'core/models/rental_models.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/shared_widgets.dart';
+import 'features/items/item_provider.dart';
 import 'features/items/screens/catalog_screen.dart';
+import 'features/items/screens/item_form_screen.dart';
+import 'features/items/widgets/item_card.dart';
 import 'features/items/screens/item_detail_screen.dart';
 import 'features/order/screens/order.dart';
 import 'features/profile/screens/profile.dart';
@@ -31,10 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.border)),
@@ -88,7 +90,7 @@ class _BerandaTab extends StatelessWidget {
       builder: (context, _) {
         final store = RentalStore.instance;
         final user = store.currentUser;
-        final items = store.items;
+        final items = context.watch<ItemProvider>().allItems;
         final activeOrders = store.orders
             .where((o) => o.status == OrderStatus.berlangsung)
             .length;
@@ -96,8 +98,8 @@ class _BerandaTab extends StatelessWidget {
         final displayName = (user != null && user.fullName.isNotEmpty)
             ? user.fullName
             : (user != null && user.username.isNotEmpty
-                ? user.username
-                : 'Pengguna');
+                  ? user.username
+                  : 'Pengguna');
 
         return SafeArea(
           child: ListView(
@@ -130,7 +132,7 @@ class _BerandaTab extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => showItemFormSheet(context),
+                    onPressed: () => openItemForm(context),
                     tooltip: 'Tambah Barang',
                     style: IconButton.styleFrom(
                       backgroundColor: AppColors.surfaceSoft,
@@ -201,7 +203,7 @@ class _BerandaTab extends StatelessWidget {
                     child: _QuickActionTile(
                       icon: Icons.add_box_outlined,
                       label: 'Tambah Barang',
-                      onTap: () => showItemFormSheet(context),
+                      onTap: () => openItemForm(context),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -249,22 +251,24 @@ class _BerandaTab extends StatelessWidget {
                 EmptyStateCard(
                   icon: Icons.inventory_2_outlined,
                   title: 'Belum ada barang tersedia',
-                  subtitle:
-                      'Tambahkan barang sewaan pertamamu langsung lewat form di aplikasi ini.',
+                  subtitle: 'Tambahkan barang sewaan pertamamu langsung lewat form di aplikasi ini.',
                   actionLabel: 'Tambah Barang',
-                  onAction: () => showItemFormSheet(context),
+                  onAction: () => openItemForm(context),
                 )
               else
-                ...items.take(4).map(
+                ...items
+                    .take(4)
+                    .map(
                       (item) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: RentalItemCard(
+                        child: ItemCard(
                           item: item,
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => ItemDetailScreen(itemId: item.id),
+                                builder: (_) =>
+                                    ItemDetailScreen(itemId: item.id),
                               ),
                             );
                           },
@@ -307,7 +311,10 @@ class _MiniStatBadge extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(color: AppColors.onPrimaryMuted, fontSize: 12),
+            style: const TextStyle(
+              color: AppColors.onPrimaryMuted,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
