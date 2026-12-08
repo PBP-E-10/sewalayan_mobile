@@ -8,8 +8,21 @@ class ItemService {
 
   final ApiClient _apiClient;
 
-  Future<List<Item>> fetchItems({String? token}) async {
-    final decoded = await _apiClient.get('/api/v1/items/', token: token);
+  Future<List<Item>> fetchItems({
+    String? token,
+    String query = '',
+    int? categoryId,
+    bool mine = false,
+  }) async {
+    final decoded = await _apiClient.get(
+      '/api/v1/items/',
+      token: token,
+      queryParameters: {
+        'q': query,
+        if (categoryId != null) 'category': '$categoryId',
+        if (mine) 'owner': 'me',
+      },
+    );
 
     final List<dynamic> rawList;
     if (decoded is List<dynamic>) {

@@ -24,6 +24,7 @@ class ItemProvider extends ChangeNotifier {
   String? _errorMessage;
   String? _detailError;
   int _loadRequestId = 0;
+  int _detailRequestId = 0;
 
   /// Daftar yang sudah disaring kata kunci pencarian.
   List<Item> get items {
@@ -117,8 +118,44 @@ class ItemProvider extends ChangeNotifier {
     }
   }
 
+  Future<List<Item>> fetchCatalog({
+    String query = '',
+    int? categoryId,
+    bool mine = false,
+  }) async {
+    final token = _token;
+    if (!mine) {
+      return _withTokenRetry(
+        (token) => _itemService.fetchItems(
+          token: token,
+          query: query,
+          categoryId: categoryId,
+        ),
+      );
+    }
+    try {
+      return await _itemService.fetchItems(
+        token: token,
+        query: query,
+        categoryId: categoryId,
+        mine: true,
+      );
+    } on ApiException catch (error) {
+      if (error.isUnauthorized) {
+        if (token != null && _token == token) await _onUnauthorized?.call();
+        throw const ApiException(
+          statusCode: 401,
+          message: 'Sesi berakhir. Silakan masuk lagi.',
+        );
+      }
+      rethrow;
+    }
+  }
+
   Future<void> loadItemDetail(String id) async {
+    final requestId = ++_detailRequestId;
     _isLoadingDetail = true;
+    _selectedItem = null;
     _detailError = null;
     notifyListeners();
 
@@ -126,20 +163,21 @@ class ItemProvider extends ChangeNotifier {
       final item = await _withTokenRetry(
         (token) => _itemService.fetchItemDetail(id: id, token: token),
       );
+      if (requestId != _detailRequestId) return;
       _selectedItem = item;
-      final index = _items.indexWhere((e) => e.id == id);
-      if (index != -1) {
-        _items = [..._items]..[index] = item;
-      }
     } on ApiException catch (e) {
+      if (requestId != _detailRequestId) return;
       _detailError = e.isNotFound
           ? 'Barang tidak ditemukan atau sudah dihapus.'
           : e.message;
     } catch (_) {
+      if (requestId != _detailRequestId) return;
       _detailError = 'Detail barang tidak dapat dibaca.';
     } finally {
-      _isLoadingDetail = false;
-      notifyListeners();
+      if (requestId == _detailRequestId) {
+        _isLoadingDetail = false;
+        notifyListeners();
+      }
     }
   }
 
