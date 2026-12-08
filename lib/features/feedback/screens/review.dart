@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/api_client.dart';
 import '../../../core/models/feedback_order.dart';
 import '../../../core/models/review.dart';
-import '../../../core/widgets/left_drawer.dart';
 import '../../auth/auth_provider.dart';
 import '../feedback_service.dart';
 import '../widgets/feedback_widgets.dart';
@@ -143,7 +142,6 @@ class _ReviewPageState extends State<ReviewPage> {
                 )
               : null,
         ),
-        drawer: const LeftDrawer(),
         body: !auth.isAuthenticated
             ? const LoginRequired(feature: 'ulasanmu')
             : FutureBuilder<_ReviewPageData>(

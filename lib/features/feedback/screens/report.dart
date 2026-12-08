@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/api_client.dart';
 import '../../../core/models/feedback_order.dart';
 import '../../../core/models/report.dart';
-import '../../../core/widgets/left_drawer.dart';
 import '../../auth/auth_provider.dart';
 import '../feedback_service.dart';
 import '../widgets/feedback_widgets.dart';
@@ -83,7 +82,6 @@ class _ReportPageState extends State<ReportPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Laporan Saya')),
-      drawer: const LeftDrawer(),
       floatingActionButton: auth.isAuthenticated
           ? FloatingActionButton.extended(
               onPressed: _pickOrderAndReport,

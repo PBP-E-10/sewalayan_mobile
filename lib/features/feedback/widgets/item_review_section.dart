@@ -38,7 +38,10 @@ class _ItemReviewSectionState extends State<ItemReviewSection> {
     if (oldWidget.itemId != widget.itemId) _future = _load();
   }
 
-  Future<List<Review>> _load() {
+  Future<List<Review>> _load() async {
+    // ID barang di Django berupa angka. Kalau bukan angka (data lokal),
+    // jangan panggil API karena filter ?item= akan diabaikan server.
+    if (int.tryParse(widget.itemId) == null) return const [];
     // Endpoint ini publik, token dikirim kalau ada supaya is_owner terisi.
     return _service.fetchReviews(itemId: widget.itemId, token: _token);
   }

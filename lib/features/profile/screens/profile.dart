@@ -5,6 +5,7 @@ import '../../../core/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../auth/auth_provider.dart';
+import '../../feedback/widgets/feedback_menu.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -32,10 +33,10 @@ class ProfileScreen extends StatelessWidget {
           final user = store.currentUser;
 
           if (user == null) {
-            return Padding(
+            return ListView(
               padding: const EdgeInsets.all(20),
-              child: Center(
-                child: EmptyStateCard(
+              children: [
+                EmptyStateCard(
                   icon: Icons.person_outline_rounded,
                   title: 'Profil belum diisi',
                   subtitle:
@@ -43,7 +44,9 @@ class ProfileScreen extends StatelessWidget {
                   actionLabel: 'Isi Profil',
                   onAction: () => _showProfileForm(context),
                 ),
-              ),
+                const SizedBox(height: 18),
+                const FeedbackMenuCard(),
+              ],
             );
           }
 
@@ -142,6 +145,8 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 18),
+              const FeedbackMenuCard(),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: () => _showProfileForm(context),
