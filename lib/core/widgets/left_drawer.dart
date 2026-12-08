@@ -3,6 +3,9 @@ import 'package:sewalayan_mobile/core/theme/app_theme.dart';
 import 'package:sewalayan_mobile/home.dart';
 import 'package:sewalayan_mobile/features/order/screens/order.dart';
 import 'package:sewalayan_mobile/features/items/screens/item.dart';
+import 'package:sewalayan_mobile/features/profile/screens/profile.dart';
+import 'package:sewalayan_mobile/features/feedback/screens/review.dart';
+import 'package:sewalayan_mobile/features/feedback/screens/report.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -31,11 +34,10 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            // Navigasi ke halaman utama
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => HomeScreen()),
+                MaterialPageRoute(builder: (context) => const HomeScreen()),
               );
             },
           ),
@@ -45,7 +47,7 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => OrderScreen()),
+                MaterialPageRoute(builder: (context) => const OrderScreen()),
               );
             },
           ),
@@ -59,8 +61,38 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: const Text('Profile'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const ProfileScreen()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.star_outline),
+            title: const Text('Review'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const ReviewPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined),
+            title: const Text('Report'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const ReportPage()),
+              );
+            },
+          ),
         ],
       ),
     );
   }
-}
+}

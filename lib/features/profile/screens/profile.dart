@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/models/rental_models.dart';
+import '../../../core/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
+import '../../auth/auth_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -146,14 +149,22 @@ class ProfileScreen extends StatelessWidget {
                 label: const Text('Ubah Data Profil'),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () => RentalStore.instance.setUser(null),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
+              if (context.watch<AuthProvider>().isAuthenticated)
+                OutlinedButton.icon(
+                  onPressed: () => context.read<AuthProvider>().logout(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                  ),
+                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  label: const Text('Keluar'),
+                )
+              else
+                ElevatedButton.icon(
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.login),
+                  icon: const Icon(Icons.login_rounded, size: 18),
+                  label: const Text('Masuk Akun'),
                 ),
-                icon: const Icon(Icons.logout_rounded, size: 18),
-                label: const Text('Kosongkan Profil'),
-              ),
             ],
           );
         },
@@ -359,4 +370,4 @@ class _ProfileFormSheetState extends State<_ProfileFormSheet> {
       ),
     );
   }
-}
+}
