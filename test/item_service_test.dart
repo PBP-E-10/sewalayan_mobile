@@ -11,6 +11,9 @@ import 'package:sewalayan_mobile/features/items/item_model.dart';
 import 'package:sewalayan_mobile/features/items/item_provider.dart';
 import 'package:sewalayan_mobile/features/items/item_service.dart';
 
+http.Response jsonResponse(Object data, int status) =>
+    http.Response.bytes(utf8.encode(jsonEncode(data)), status);
+
 void main() {
   final data = {
     'id': 35,
@@ -60,12 +63,9 @@ void main() {
             'owner': 'me',
           });
           expect(request.headers['authorization'], 'Token session');
-          return http.Response(
-            jsonEncode({
-              'results': [data],
-            }),
-            200,
-          );
+          return jsonResponse({
+            'results': [data],
+          }, 200);
         }),
       ),
     );
@@ -88,7 +88,7 @@ void main() {
             'price_per_day': '100000.25',
             'is_available': false,
           });
-          return http.Response(jsonEncode(data), 200);
+          return jsonResponse(data, 200);
         }),
       ),
     );
@@ -104,13 +104,13 @@ void main() {
     final api = ApiClient(
       client: MockClient((request) async {
         if (request.url.path.endsWith('/35/')) return first.future;
-        return http.Response(jsonEncode({...data, 'id': 36}), 200);
+        return jsonResponse({...data, 'id': 36}, 200);
       }),
     );
     final provider = ItemProvider(itemService: ItemService(apiClient: api));
     final old = provider.loadItemDetail('35');
     await provider.loadItemDetail('36');
-    first.complete(http.Response(jsonEncode(data), 200));
+    first.complete(jsonResponse(data, 200));
     await old;
     expect(provider.selectedItem?.id, '36');
     expect(provider.isLoadingDetail, isFalse);
