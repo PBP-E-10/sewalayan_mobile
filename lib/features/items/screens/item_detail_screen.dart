@@ -166,13 +166,29 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ],
             ),
           ],
-          if (apiItem.conditionGrade.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(apiItem.conditionGrade),
+          if (apiItem.conditionGrade.isNotEmpty ||
+              apiItem.scores.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              'Kondisi barang',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            ItemGradeChip(grade: apiItem.conditionGrade, compact: false),
+            for (final entry in itemScoreLabels.entries)
+              if (apiItem.scores[entry.key] case final score?
+                  when score >= 1 && score <= 4)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${entry.value} ($score/4)'),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(value: score / 4),
+                    ],
+                  ),
+                ),
           ],
-          for (final entry in itemScoreLabels.entries)
-            if (apiItem.scores[entry.key] case final score?)
-              Text('${entry.value}: $score/4'),
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(16),
@@ -281,7 +297,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       final message = await context.read<ItemProvider>().deleteItem(item.id);
       if (!context.mounted) return;
       if (message == null) {
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       } else {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
