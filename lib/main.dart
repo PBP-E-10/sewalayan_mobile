@@ -8,10 +8,13 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/register_screen.dart';
 import 'features/items/item_list_screen.dart';
 import 'features/items/item_provider.dart';
 import 'features/items/item_service.dart';
 import 'features/profile/screens/profile.dart';
+import 'features/profile/profile_provider.dart';
+import 'features/profile/profile_service.dart';
 import 'home.dart';
 
 void main() {
@@ -51,6 +54,11 @@ class SewalayanApp extends StatelessWidget {
         ChangeNotifierProvider<ItemProvider>(
           create: (_) => ItemProvider(itemService: itemService),
         ),
+        ChangeNotifierProvider<ProfileProvider>(
+          create: (_) => ProfileProvider(
+            profileService: ProfileService(apiClient: apiClient),
+          ),
+        ),
       ],
       child: MaterialApp(
         title: appName,
@@ -60,6 +68,7 @@ class SewalayanApp extends StatelessWidget {
         routes: {
           AppRoutes.home: (_) => const _SewalayanHome(),
           AppRoutes.login: (_) => const LoginScreen(),
+          AppRoutes.register: (_) => const RegisterScreen(),
           AppRoutes.items: (_) => const ItemListScreen(),
           AppRoutes.profile: (_) => const ProfileScreen(),
         },

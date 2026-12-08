@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/models/rental_models.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/shared_widgets.dart';
+import 'features/auth/auth_guard.dart';
 import 'features/items/screens/catalog_screen.dart';
 import 'features/items/screens/item_detail_screen.dart';
 import 'features/order/screens/order.dart';
@@ -17,7 +18,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  void _switchTab(int index) {
+  Future<void> _switchTab(int index) async {
+    if (index == 2 && !await ensureLoggedIn(context)) return;
+    if (!mounted) return;
     setState(() => _currentIndex = index);
   }
 
@@ -130,7 +133,11 @@ class _BerandaTab extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => showItemFormSheet(context),
+                    onPressed: () async {
+                      if (await ensureLoggedIn(context) && context.mounted) {
+                        showItemFormSheet(context);
+                      }
+                    },
                     tooltip: 'Tambah Barang',
                     style: IconButton.styleFrom(
                       backgroundColor: AppColors.surfaceSoft,
@@ -201,7 +208,11 @@ class _BerandaTab extends StatelessWidget {
                     child: _QuickActionTile(
                       icon: Icons.add_box_outlined,
                       label: 'Tambah Barang',
-                      onTap: () => showItemFormSheet(context),
+                      onTap: () async {
+                        if (await ensureLoggedIn(context) && context.mounted) {
+                          showItemFormSheet(context);
+                        }
+                      },
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -252,7 +263,11 @@ class _BerandaTab extends StatelessWidget {
                   subtitle:
                       'Tambahkan barang sewaan pertamamu langsung lewat form di aplikasi ini.',
                   actionLabel: 'Tambah Barang',
-                  onAction: () => showItemFormSheet(context),
+                  onAction: () async {
+                    if (await ensureLoggedIn(context) && context.mounted) {
+                      showItemFormSheet(context);
+                    }
+                  },
                 )
               else
                 ...items.take(4).map(

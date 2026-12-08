@@ -64,6 +64,25 @@ class AuthService {
     return token;
   }
 
+    Future<void> register({
+    required String username,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _apiClient.post(
+      '/user/api/register/',
+      body: {
+        'username': username.trim(),
+        'password1': password,
+        'password2': passwordConfirmation,
+      },
+    );
+  }
+
+  Future<void> logoutFromServer(String token) async {
+    await _apiClient.post('/user/api/logout/', token: token);
+  }
+
   Future<void> clearSession() async {
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _usernameKey);
