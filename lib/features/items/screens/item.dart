@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sewalayan_mobile/core/theme/app_theme.dart';
 import 'package:sewalayan_mobile/core/widgets/left_drawer.dart';
 
 class ItemPage extends StatelessWidget {
@@ -12,7 +13,7 @@ class ItemPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Sewalayan',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
