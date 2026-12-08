@@ -13,7 +13,7 @@ class ItemProvider extends ChangeNotifier {
 
   final ItemService _itemService;
   final String? Function()? _tokenReader;
-  final VoidCallback? _onUnauthorized;
+  final Future<void> Function()? _onUnauthorized;
 
   List<Item> _items = [];
   Item? _selectedItem;
@@ -80,7 +80,7 @@ class ItemProvider extends ChangeNotifier {
       return await request(token);
     } on ApiException catch (e) {
       if (e.isUnauthorized && token != null) {
-        _onUnauthorized?.call();
+        if (_token == token) await _onUnauthorized?.call();
         return request(null);
       }
       rethrow;
@@ -145,17 +145,18 @@ class ItemProvider extends ChangeNotifier {
 
   /// Mengembalikan null jika berhasil, atau pesan error untuk ditampilkan.
   Future<String?> deleteItem(String id) async {
+    final token = _token;
     _isSubmitting = true;
     notifyListeners();
 
     try {
-      await _itemService.deleteItem(id: id, token: _token);
+      await _itemService.deleteItem(id: id, token: token);
       _items = _items.where((e) => e.id != id).toList();
       if (_selectedItem?.id == id) _selectedItem = null;
       return null;
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
-        _onUnauthorized?.call();
+        if (token != null && _token == token) await _onUnauthorized?.call();
         return 'Sesi berakhir. Silakan masuk lagi.';
       }
       return e.message; // termasuk pesan 409 dari server

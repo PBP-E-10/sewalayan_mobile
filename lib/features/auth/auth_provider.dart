@@ -71,10 +71,10 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _authService.clearSession();
     _token = null;
     _username = null;
     _errorMessage = null;
     notifyListeners();
+    await _authService.clearSession();
   }
 }
