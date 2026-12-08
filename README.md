@@ -57,3 +57,24 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 * **Admin:** Bertugas mengelola data platform, memantau dan memproses laporan pengguna, serta melakukan moderasi konten atau akun yang melanggar aturan demi menjaga keamanan dan kenyamanan ekosistem **Sewalayan**.
 
 ---
+
+## 🔗 Alur Integrasi Data (Mobile ↔ Situs Web PWS)
+
+Seluruh data aplikasi tetap tersimpan di situs web Django Proyek Tengah Semester (`https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id`). Aplikasi Flutter tidak menyimpan data statis; semua data diambil dan dikirim melalui web service **Django REST Framework**.
+
+1. **Login:** Flutter mengirim `POST /api/v1/auth/token/` berisi `username` dan `password`. Django mengembalikan `token`, lalu token disimpan dengan `flutter_secure_storage`.
+2. **Request:** setiap pemanggilan API lewat `ApiClient` (`lib/core/api_client.dart`) menyertakan header `Authorization: Token <token>`. Django memverifikasi token dengan `TokenAuthentication`.
+3. **Respons JSON:** serializer DRF mengubah model Django menjadi JSON. Di Flutter, JSON di-*parse* menjadi model Dart (`lib/core/models/`) dengan `fromJson`, lalu ditampilkan oleh widget.
+4. **Perubahan data:** form di aplikasi mengirim `POST`/`PATCH`/`DELETE` ke endpoint yang sama, sehingga perubahan langsung terlihat juga di situs web (dan sebaliknya).
+
+### Endpoint Modul Review & Report
+
+| Method | Endpoint | Fungsi di aplikasi |
+| :--- | :--- | :--- |
+| `GET` | `/review/api/reviews/?item=<id>` | Rata-rata rating & daftar ulasan di detail barang |
+| `GET` | `/review/api/reviews/?mine=1` | Tab "Ulasan Saya" |
+| `POST` / `PATCH` | `/review/api/reviews/order/<uuid>/` | Tulis / ubah ulasan untuk pesanan yang sudah selesai |
+| `DELETE` | `/review/api/reviews/<id>/` | Hapus ulasan milik sendiri |
+| `GET` | `/review/api/reports/` | Halaman "Laporan Saya" |
+| `POST` | `/review/api/reports/order/<uuid>/` | Buat laporan (barang otomatis dinonaktifkan sampai ditinjau admin) |
+| `GET` | `/order/api/new/order/?status=finished` | Daftar pesanan selesai yang bisa diulas / dilaporkan |

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_provider.dart';
+import '../feedback/widgets/item_review_section.dart';
 import 'item_model.dart';
 import 'item_provider.dart';
 
@@ -150,6 +151,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 : activeItem.description,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 12),
+          ItemReviewSection(itemId: activeItem.id),
         ],
       ),
     );
