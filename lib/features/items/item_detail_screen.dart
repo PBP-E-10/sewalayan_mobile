@@ -54,9 +54,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final trimmedImage = activeItem.imageUrl.trim();
     final hasImage = trimmedImage.startsWith('http://') ||
         trimmedImage.startsWith('https://');
-    final statusText = activeItem.isAvailable ? 'Tersedia' : 'Sedang Disewa';
-    final statusColor =
-        activeItem.isAvailable ? Colors.green.shade700 : Colors.grey.shade700;
+    final String statusText;
+    final Color statusColor;
+    if (activeItem.isRented) {
+      statusText = 'Sedang Disewa';
+      statusColor = Colors.orange.shade800;
+    } else if (!activeItem.isAvailable) {
+      statusText = 'Tidak Tersedia';
+      statusColor = Colors.grey.shade700;
+    } else {
+      statusText = 'Tersedia';
+      statusColor = Colors.green.shade700;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -112,9 +121,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           ),
           const SizedBox(height: 16),
           const Divider(),
-          _DetailRow(
-            label: 'Kategori',
-            value: activeItem.category.isEmpty ? '-' : activeItem.category,
+         _DetailRow(
+            label: 'Kondisi',
+            value: activeItem.conditionGrade.isEmpty
+                ? '-'
+                : activeItem.conditionGrade,
           ),
           _DetailRow(
             label: 'Lokasi',
