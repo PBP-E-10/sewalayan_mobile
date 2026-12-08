@@ -14,6 +14,7 @@ class ProfileProvider extends ChangeNotifier {
   Profile? _profile;
   bool _isLoading = false;
   bool _isSaving = false;
+  bool _isUploadingPhoto = false;
   bool _isSessionExpired = false;
   String? _errorMessage;
   Map<String, String> _fieldErrors = {};
@@ -21,6 +22,7 @@ class ProfileProvider extends ChangeNotifier {
   Profile? get profile => _profile;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
+  bool get isUploadingPhoto => _isUploadingPhoto;
   bool get isSessionExpired => _isSessionExpired;
   String? get errorMessage => _errorMessage;
   Map<String, String> get fieldErrors => Map.unmodifiable(_fieldErrors);
@@ -75,6 +77,47 @@ class ProfileProvider extends ChangeNotifier {
       return false;
     } finally {
       _isSaving = false;
+      notifyListeners();
+    }
+  }
+
+    Future<bool> uploadPhoto(
+    String token, {
+    required List<int> bytes,
+    required String filename,
+  }) {
+    return _runPhotoAction(
+      () => _profileService.uploadProfilePicture(
+        token: token,
+        bytes: bytes,
+        filename: filename,
+      ),
+    );
+  }
+
+  Future<bool> removePhoto(String token) {
+    return _runPhotoAction(
+      () => _profileService.removeProfilePicture(token: token),
+    );
+  }
+
+  Future<bool> _runPhotoAction(Future<Profile> Function() action) async {
+    _isUploadingPhoto = true;
+    _isSessionExpired = false;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _profile = await action();
+      return true;
+    } on ApiException catch (e) {
+      _handleApiError(e);
+      return false;
+    } catch (_) {
+      _errorMessage = 'Gagal memproses foto profil.';
+      return false;
+    } finally {
+      _isUploadingPhoto = false;
       notifyListeners();
     }
   }
