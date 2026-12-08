@@ -12,6 +12,7 @@ import '../item_form_data.dart';
 import '../item_model.dart';
 import '../item_provider.dart';
 import '../widgets/item_badges.dart';
+import '../widgets/item_image.dart';
 import '../widgets/item_location_map.dart';
 import 'item_form_screen.dart';
 
@@ -103,7 +104,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             child: SizedBox(
               height: 220,
               width: double.infinity,
-              child: _buildHeroImage(item),
+              child: ItemImage(item: apiItem, iconSize: 64),
             ),
           ),
           const SizedBox(height: 18),
@@ -254,28 +255,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeroImage(RentalItem item) {
-    if (item.imageUrl != null && item.imageUrl!.trim().isNotEmpty) {
-      return Image.network(
-        item.imageUrl!.trim(),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _fallbackImage(item),
-      );
-    }
-    return _fallbackImage(item);
-  }
-
-  Widget _fallbackImage(RentalItem item) {
-    return Container(
-      color: AppColors.surfaceSoft,
-      child: Icon(
-        categoryIcon(item.category),
-        size: 64,
-        color: AppColors.primary,
       ),
     );
   }

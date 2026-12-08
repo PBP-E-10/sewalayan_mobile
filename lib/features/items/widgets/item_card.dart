@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../item_model.dart';
 import 'item_badges.dart';
+import 'item_image.dart';
 
 class ItemCard extends StatelessWidget {
   const ItemCard({super.key, required this.item, required this.onTap});
@@ -27,7 +28,11 @@ class ItemCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: SizedBox(width: 82, height: 82, child: _thumbnail()),
+              child: SizedBox(
+                width: 82,
+                height: 82,
+                child: ItemImage(item: item, iconSize: 30),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -120,24 +125,6 @@ class ItemCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _thumbnail() {
-    if (item.imageUrl.isNotEmpty) {
-      return Image.network(
-        item.imageUrl,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => _fallback(),
-      );
-    }
-    return _fallback();
-  }
-
-  Widget _fallback() {
-    return Container(
-      color: AppColors.surfaceSoft,
-      child: Icon(categoryIcon(item.category), color: AppColors.primary, size: 30),
     );
   }
 }
