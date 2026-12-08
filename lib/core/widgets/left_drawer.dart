@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sewalayan_mobile/core/theme/app_theme.dart';
 import 'package:sewalayan_mobile/home.dart';
 import 'package:sewalayan_mobile/features/order/screens/order.dart';
-import 'package:sewalayan_mobile/features/items/screens/item.dart';
+import 'package:sewalayan_mobile/features/items/screens/catalog_screen.dart';
 import 'package:sewalayan_mobile/features/profile/screens/profile.dart';
 import 'package:sewalayan_mobile/features/feedback/screens/review.dart';
 import 'package:sewalayan_mobile/features/feedback/screens/report.dart';
@@ -57,7 +57,7 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => const ItemPage()),
+                MaterialPageRoute(builder: (context) => const CatalogScreen()),
               );
             },
           ),

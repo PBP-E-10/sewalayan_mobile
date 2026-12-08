@@ -27,6 +27,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       _token = await _authService.readSavedToken();
       _username = await _authService.readSavedUsername();
+    } catch (_) {
+      _token = null;
+      _username = null;
     } finally {
       _isInitializing = false;
       notifyListeners();
@@ -53,7 +56,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } on ApiException catch (e) {
-      _errorMessage = e.isUnauthorized
+       _errorMessage = (e.isUnauthorized || e.statusCode == 400)
           ? 'Username atau password salah.'
           : e.message;
       _isSubmitting = false;

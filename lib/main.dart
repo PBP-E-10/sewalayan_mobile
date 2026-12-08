@@ -8,7 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/auth_service.dart';
 import 'features/auth/login_screen.dart';
-import 'features/items/item_list_screen.dart';
+import 'package:sewalayan_mobile/features/items/screens/catalog_screen.dart';
 import 'features/items/item_provider.dart';
 import 'features/items/item_service.dart';
 import 'features/profile/screens/profile.dart';
@@ -60,7 +60,7 @@ class SewalayanApp extends StatelessWidget {
         routes: {
           AppRoutes.home: (_) => const _SewalayanHome(),
           AppRoutes.login: (_) => const LoginScreen(),
-          AppRoutes.items: (_) => const ItemListScreen(),
+          AppRoutes.items: (_) => const CatalogScreen(),
           AppRoutes.profile: (_) => const ProfileScreen(),
         },
       ),
