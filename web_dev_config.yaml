@@ -3,3 +3,9 @@ server:
   proxy:
     - prefix: /api/v1/
       target: https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+    - prefix: /user/api/
+      target: https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+    - prefix: /review/api/
+      target: https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+    - prefix: /order/api/
+      target: https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
