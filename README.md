@@ -1,4 +1,4 @@
-# SEWALAYAN MOBILE // FLUTTER CLIENT
+# SEWALAYAN MOBILE 
 
 > **Peer-to-Peer Sustainable Rental Platform — Conscious Shopping & Sustainable Living**
 
@@ -37,7 +37,17 @@ Mengelola autentikasi dan profil pengguna pada aplikasi mobile, mencakup registr
 ### 02 // Item
 **Owner:** Jordan Manaksak Hutahaean (`2506532580`)
 
-Mengelola seluruh data barang yang disewakan melalui antarmuka mobile—mulai dari menambah, melihat, mengubah, hingga menghapus barang. Mendukung pencarian serta penyaringan berdasarkan kategori, harga, kondisi, dan lokasi, serta integrasi layanan lokasi untuk informasi barang.
+Mengelola data barang yang disewakan: melihat katalog, mencari, memfilter, melihat detail, menambah, mengubah, dan menghapus barang.
+
+**Pembagian kerja**
+- **Model & parsing data:** `Item` (`Item.fromJson`), harga Decimal-string dari DRF, 5 skor kondisi, koordinat, normalisasi URL gambar (`resolveMediaUrl`).
+- **Skor & grade kondisi:** 5 skor (fungsi, fisik, keamanan, kelengkapan, kebersihan); pratinjau grade di form, grade resmi dari server.
+- **Service API:** `ItemService` (daftar, detail, tambah/ubah JSON dan multipart foto, hapus, kategori).
+- **State management:** `ItemProvider` (Provider/`ChangeNotifier`), penanganan request basi, sesi habis (401), dan pesan error.
+- **Infrastruktur bersama:** `ApiClient`, `ApiException`, `config.dart`, `routes.dart`. [hapus baris ini jika dikerjakan orang lain]
+- **Adapter:** `ItemToRentalItem` agar data barang bisa dipakai modul Rental.
+- **Layar:** Katalog, Detail Barang, Form Tambah/Ubah Barang.
+- **Peta lokasi:** OpenStreetMap di halaman detail.
 
 ### 03 // Rental
 **Owner:** Faeiz Faiza Fasha (`2506602196`)
@@ -53,18 +63,24 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 
 ## 🔐 Access Roles
 
-* **User:** Dapat menyewakan barang, mencari dan menyewa barang milik pengguna lain, mengelola profil, menjalankan alur penyewaan, memberikan ulasan, serta mengajukan laporan atas barang atau pengguna yang bermasalah.
-* **Admin:** Bertugas mengelola data platform, memantau dan memproses laporan pengguna, serta melakukan moderasi konten atau akun yang melanggar aturan demi menjaga keamanan dan kenyamanan ekosistem **Sewalayan**.
+| Jenis Pengguna | Hak akses pada modul Item |
+|---|---|
+| Pengguna (belum login) | Melihat katalog dan detail barang |
+| User | Semua hak pengunjung, menyewa barang, menambah barang, serta mengubah dan menghapus barang miliknya sendiri |
+| Admin | Mengelola data platform dan memoderasi laporan; dilakukan lewat situs web [cek apakah Admin punya fitur di mobile] |
 
 ---
 
 ## Integrasi mobile dan PWS
 
-Flutter menggunakan Django REST Framework di [PWS Sewalayan](https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id). Pengguna publik dapat membaca katalog dan detail. Aksi milik pengguna memakai token dari `POST /api/v1/auth/token/`. Pilihan kategori berasal dari `GET /api/v1/categories/`. Katalog dan situs web membaca data barang dari backend yang sama. Pembuatan memakai `POST /api/v1/items/`, sedangkan pembaruan dan penghapusan memakai `PATCH` dan `DELETE /api/v1/items/{id}/`. Foto opsional dikirim sebagai multipart. Django memvalidasi hak pemilik dan menghitung grade final.
 
-- [Wireframe sementara modul Item](docs/item-wireframe.html)
-- [Skrip demo integrasi web dan Flutter](docs/demo.md)
-- [Halaman GitHub Releases](https://github.com/PBP-E-10/sewalayan_mobile/releases)
+
+---
+
+## Public API
+- [OpenStreetMap](https://www.openstreetmap.org)
+
+---
 
 ## Build Android
 
@@ -75,14 +91,14 @@ flutter test
 flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
 ```
 
-APK lokal berada di `build/app/outputs/flutter-apk/app-release.apk`. Workflow `android` di `bitrise.yml` menyimpan APK sebagai `sewalayan.apk` pada tab artefak build.
+---
 
-## Pengembangan di Chrome
+## AI Disclosure: 
 
-Jalankan `flutter run -d chrome` dari branch `refactor/item-ui-use-api`.
-Server dev Flutter meneruskan permintaan `/api/v1/` ke PWS melalui
-`web_dev_config.yaml`, sehingga Chrome mengakses API dari origin yang sama
-dengan aplikasi. Gunakan konfigurasi default ini saat menguji PWS di Chrome.
-`BASE_URL` atau `API_BASE_URL` mengarahkan aplikasi langsung ke backend pilihanmu.
-Untuk hosting Flutter Web di produksi, backend atau reverse proxy hosting perlu
-mendukung origin situs web tersebut.
+Modul Item (Jordan Manaksak Hutahaean, 2506532580)
+Alat yang digunakan: Claude (Anthropic)
+Bentuk penggunaan:
+1. Digunakan untuk memahami alur Provider/`ChangeNotifier`, integrasi Flutter dengan DRF, autentikasi token, dan penanganan error HTTP.
+2. Digunakan untuk meninjau kode service, provider, dan layar untuk mencari potensi bug (race condition, penanganan sesi 401, pemetaan error) serta risiko integrasi dengan backend.
+3. Digunakan untuk menelusuri penyebab foto yang tersimpan tetapi tidak tampil di server PWS.
+4. Digunakan untuk membantu menyusun kerangka README.
