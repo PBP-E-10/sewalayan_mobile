@@ -39,8 +39,9 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
   void initState() {
     super.initState();
     _rating = widget.existing?.rating ?? 0;
-    _commentController =
-        TextEditingController(text: widget.existing?.comment ?? '');
+    _commentController = TextEditingController(
+      text: widget.existing?.comment ?? '',
+    );
   }
 
   @override
@@ -75,7 +76,9 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isEdit ? 'Ulasan berhasil diperbarui.' : 'Terima kasih atas ulasanmu!',
+            _isEdit
+                ? 'Ulasan berhasil diperbarui.'
+                : 'Terima kasih atas ulasanmu!',
           ),
         ),
       );
@@ -83,9 +86,8 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(feedbackErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(feedbackErrorMessage(e))));
     }
   }
 
@@ -104,16 +106,20 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                 children: [
                   CircleAvatar(
                     backgroundColor: scheme.primaryContainer,
-                    child: Icon(Icons.inventory_2_outlined,
-                        color: scheme.onPrimaryContainer),
+                    child: Icon(
+                      Icons.inventory_2_outlined,
+                      color: scheme.onPrimaryContainer,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Barang yang kamu sewa',
-                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          'Barang yang kamu sewa',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                         Text(
                           widget.itemName,
                           style: Theme.of(context).textTheme.titleMedium,
@@ -142,7 +148,8 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
               maxLength: 500,
               decoration: InputDecoration(
                 labelText: 'Ceritakan pengalamanmu (opsional)',
-                hintText: 'Contoh: barang bersih, pemilik ramah dan tepat waktu.',
+                hintText:
+                    'Contoh: barang bersih, pemilik ramah dan tepat waktu.',
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),

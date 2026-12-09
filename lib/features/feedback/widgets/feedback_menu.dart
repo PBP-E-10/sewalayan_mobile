@@ -26,9 +26,8 @@ class FeedbackMenuCard extends StatelessWidget {
             title: const Text('Ulasan Saya'),
             subtitle: const Text('Beri rating untuk sewa yang sudah selesai'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ReviewPage()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ReviewPage())),
           ),
           const Divider(height: 1),
           ListTile(
@@ -36,9 +35,8 @@ class FeedbackMenuCard extends StatelessWidget {
             title: const Text('Laporan Saya'),
             subtitle: const Text('Laporkan masalah barang atau pengguna'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ReportPage()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ReportPage())),
           ),
         ],
       ),

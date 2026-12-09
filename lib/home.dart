@@ -174,8 +174,8 @@ class _BerandaTabState extends State<_BerandaTab> {
     final username = auth.username;
     final displayName =
         auth.isAuthenticated && username != null && username.isNotEmpty
-            ? username
-            : 'Tamu';
+        ? username
+        : 'Tamu';
     Item? bannerItem;
     for (final candidate in items) {
       if (candidate.imageUrl.isNotEmpty) {
@@ -243,10 +243,7 @@ class _BerandaTabState extends State<_BerandaTab> {
               },
             ),
             const SizedBox(height: 20),
-            _PromoBanner(
-              item: bannerItem,
-              onTap: () => widget.onSwitchTab(1),
-            ),
+            _PromoBanner(item: bannerItem, onTap: () => widget.onSwitchTab(1)),
             const SizedBox(height: 24),
             _SectionTitle(
               title: 'Pilihan untukmu',

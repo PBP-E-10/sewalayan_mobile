@@ -175,7 +175,10 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
-        contentTextStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        contentTextStyle: TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 14,
+        ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surface,
@@ -213,7 +216,10 @@ class AppTheme {
         floatingLabelStyle: const TextStyle(color: AppColors.primary),
         prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
@@ -239,10 +245,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 15,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

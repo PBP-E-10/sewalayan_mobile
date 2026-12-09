@@ -30,8 +30,9 @@ class OrderDetailScreen extends StatefulWidget {
 }
 
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
-  late final OrderService _service =
-      OrderService(apiClient: context.read<ApiClient>());
+  late final OrderService _service = OrderService(
+    apiClient: context.read<ApiClient>(),
+  );
   bool _busy = false;
 
   RentalOrder? _find() {
@@ -55,11 +56,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   /// Other pending requests on the same item (only visible to the owner).
   int _competing(RentalOrder order) => RentalStore.instance.orders
-      .where((o) =>
-          o.id != order.id &&
-          o.itemId == order.itemId &&
-          o.status == OrderStatus.requested &&
-          o.isOwner)
+      .where(
+        (o) =>
+            o.id != order.id &&
+            o.itemId == order.itemId &&
+            o.status == OrderStatus.requested &&
+            o.isOwner,
+      )
       .length;
 
   Future<bool> _confirm({
@@ -111,7 +114,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       title: 'Setujui pengajuan?',
       message: others > 0
           ? 'Menyetujui pengajuan ini akan otomatis menolak $others pengajuan '
-              'lain untuk barang ini.'
+                'lain untuk barang ini.'
           : 'Barang akan ditandai tidak tersedia selama penyewaan berlangsung.',
       confirmLabel: 'Setujui',
     );
@@ -152,8 +155,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     if (!ok) return;
     await _perform((token) async {
-      RentalStore.instance
-          .replaceOrder(await _service.pay(order.id, token: token));
+      RentalStore.instance.replaceOrder(
+        await _service.pay(order.id, token: token),
+      );
     });
   }
 
@@ -165,8 +169,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     if (!ok) return;
     await _perform((token) async {
-      RentalStore.instance
-          .replaceOrder(await _service.pickUp(order.id, token: token));
+      RentalStore.instance.replaceOrder(
+        await _service.pickUp(order.id, token: token),
+      );
     });
   }
 
@@ -180,8 +185,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     if (!ok) return;
     await _perform((token) async {
-      RentalStore.instance
-          .replaceOrder(await _service.finish(order.id, token: token));
+      RentalStore.instance.replaceOrder(
+        await _service.finish(order.id, token: token),
+      );
     });
   }
 
@@ -218,8 +224,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 child: EmptyStateCard(
                   icon: Icons.receipt_long_outlined,
                   title: 'Pesanan tidak ditemukan',
-                  subtitle:
-                      'Pesanan ini mungkin sudah ditolak atau dihapus.',
+                  subtitle: 'Pesanan ini mungkin sudah ditolak atau dihapus.',
                 ),
               ),
             ),
@@ -258,7 +263,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               if (competing > 0) ...[
                 const SizedBox(height: 12),
                 _NoticeCard(
-                  text: 'Ada $competing pengajuan lain untuk barang ini. '
+                  text:
+                      'Ada $competing pengajuan lain untuk barang ini. '
                       'Menyetujui pengajuan ini akan menolak semuanya.',
                 ),
               ],
@@ -289,12 +295,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final widgets = <Widget>[];
 
     Widget primary(String label, VoidCallback onPressed) => SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: disabled ? null : onPressed,
-            child: Text(disabled ? 'Memproses...' : label),
-          ),
-        );
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: disabled ? null : onPressed,
+        child: Text(disabled ? 'Memproses...' : label),
+      ),
+    );
 
     if (order.canAccept) {
       widgets.add(primary('Setujui Pengajuan', () => _accept(order)));
@@ -306,9 +312,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           width: double.infinity,
           child: OutlinedButton(
             onPressed: disabled ? null : () => _decline(order),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-            ),
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('Tolak'),
           ),
         ),
@@ -328,8 +332,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.reviews),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.reviews),
             child: const Text('Beri Ulasan'),
           ),
         ),
@@ -362,8 +365,10 @@ class _HeaderCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: order.status.background,
                   borderRadius: BorderRadius.circular(8),
@@ -420,11 +425,7 @@ class _InfoCard extends StatelessWidget {
           _InfoRow('Kembalikan pada', formatDate(order.returnedAt)),
           _InfoRow('Durasi', '${order.durationDays} hari'),
           const Divider(height: 20),
-          _InfoRow(
-            'Total',
-            formatRupiah(order.totalPrice),
-            emphasize: true,
-          ),
+          _InfoRow('Total', formatRupiah(order.totalPrice), emphasize: true),
         ],
       ),
     );

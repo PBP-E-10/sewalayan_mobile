@@ -10,7 +10,7 @@ class ApiException implements Exception {
 
   /// Gagal sebelum mendapat respons server (offline, timeout).
   const ApiException.network(String message)
-      : this(statusCode: networkErrorCode, message: message);
+    : this(statusCode: networkErrorCode, message: message);
 
   static const int networkErrorCode = 0;
 
@@ -43,7 +43,9 @@ class ApiException implements Exception {
           decoded.forEach((key, value) {
             final text = _flatten(value);
             if (text.isEmpty) return;
-            if (key == 'detail' || key == 'non_field_errors' || key == 'error') {
+            if (key == 'detail' ||
+                key == 'non_field_errors' ||
+                key == 'error') {
               general = text;
             } else {
               fieldErrors[key] = text;

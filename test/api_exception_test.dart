@@ -3,7 +3,10 @@ import 'package:sewalayan_mobile/core/api_exception.dart';
 
 void main() {
   test('detail menjadi pesan umum', () {
-    final e = ApiException.fromResponse(403, '{"detail":"Hanya pemilik yang boleh."}');
+    final e = ApiException.fromResponse(
+      403,
+      '{"detail":"Hanya pemilik yang boleh."}',
+    );
     expect(e.message, 'Hanya pemilik yang boleh.');
     expect(e.isForbidden, isTrue);
   });
@@ -31,7 +34,10 @@ void main() {
   });
 
   test('409 terbaca sebagai konflik', () {
-    final e = ApiException.fromResponse(409, '{"detail":"Masih ada penyewaan."}');
+    final e = ApiException.fromResponse(
+      409,
+      '{"detail":"Masih ada penyewaan."}',
+    );
     expect(e.isConflict, isTrue);
   });
 }

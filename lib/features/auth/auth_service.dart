@@ -4,10 +4,8 @@ import '../../core/api_client.dart';
 import '../../core/api_exception.dart';
 
 class AuthService {
-  AuthService({
-    required this._apiClient,
-    FlutterSecureStorage? secureStorage,
-  }) : _storage = secureStorage ?? const FlutterSecureStorage();
+  AuthService({required this._apiClient, FlutterSecureStorage? secureStorage})
+    : _storage = secureStorage ?? const FlutterSecureStorage();
 
   final ApiClient _apiClient;
   final FlutterSecureStorage _storage;
@@ -38,10 +36,7 @@ class AuthService {
     final cleanUsername = username.trim();
     final response = await _apiClient.post(
       '/api/v1/auth/token/',
-      body: {
-        'username': cleanUsername,
-        'password': password,
-      },
+      body: {'username': cleanUsername, 'password': password},
     );
 
     if (response is! Map<String, dynamic>) {
@@ -64,7 +59,7 @@ class AuthService {
     return token;
   }
 
-    Future<void> register({
+  Future<void> register({
     required String username,
     required String password,
     required String passwordConfirmation,

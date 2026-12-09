@@ -12,8 +12,7 @@ enum OrderStatus {
   final String apiValue;
   final String label;
 
-  bool get isRented =>
-      this == accepted || this == paid || this == pickedUp;
+  bool get isRented => this == accepted || this == paid || this == pickedUp;
 
   static OrderStatus fromApi(String value) {
     final v = value.trim().toLowerCase();

@@ -27,7 +27,11 @@ enum _SortOption {
 }
 
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key, this.isActive = true, this.initialCategoryId});
+  const CatalogScreen({
+    super.key,
+    this.isActive = true,
+    this.initialCategoryId,
+  });
 
   final bool isActive;
   final int? initialCategoryId;
@@ -120,9 +124,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
       case _SortOption.relevant:
         break;
       case _SortOption.cheapest:
-        result.sort((a, b) => a.rentalPricePerDay.compareTo(b.rentalPricePerDay));
+        result.sort(
+          (a, b) => a.rentalPricePerDay.compareTo(b.rentalPricePerDay),
+        );
       case _SortOption.priciest:
-        result.sort((a, b) => b.rentalPricePerDay.compareTo(a.rentalPricePerDay));
+        result.sort(
+          (a, b) => b.rentalPricePerDay.compareTo(a.rentalPricePerDay),
+        );
     }
     return result;
   }
@@ -150,7 +158,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
             ),
-            _categoryOption(sheetContext, -1, 'Semua kategori', Icons.apps_rounded),
+            _categoryOption(
+              sheetContext,
+              -1,
+              'Semua kategori',
+              Icons.apps_rounded,
+            ),
             for (final category in categories)
               _categoryOption(
                 sheetContext,
@@ -286,7 +299,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 onChanged: (value) {
                   _query = value;
                   _debounce?.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 350), _refresh);
+                  _debounce = Timer(
+                    const Duration(milliseconds: 350),
+                    _refresh,
+                  );
                 },
                 decoration: const InputDecoration(
                   hintText: 'kamera, tenda, perkakas...',
@@ -314,10 +330,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         showArrow: true,
                         onTap: state.hasError
                             ? () => setState(() {
-                                  _categories = context
-                                      .read<ItemService>()
-                                      .fetchCategories();
-                                })
+                                _categories = context
+                                    .read<ItemService>()
+                                    .fetchCategories();
+                              })
                             : () => _pickCategory(categories),
                       ),
                       const SizedBox(width: 8),
@@ -424,8 +440,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                     child: EmptyStateCard(
                                       icon: Icons.storefront_outlined,
                                       title: 'Barang tidak ditemukan',
-                                      subtitle:
-                                          'Coba ubah pencarian atau pilih kategori lain.',
+                                      subtitle: 'Coba ubah pencarian atau pilih kategori lain.',
                                     ),
                                   ),
                                 )
@@ -440,11 +455,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   sliver: SliverGrid(
                                     gridDelegate:
                                         const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      mainAxisSpacing: 12,
-                                      crossAxisSpacing: 12,
-                                      mainAxisExtent: 250,
-                                    ),
+                                          crossAxisCount: 2,
+                                          mainAxisSpacing: 12,
+                                          crossAxisSpacing: 12,
+                                          mainAxisExtent: 250,
+                                        ),
                                     delegate: SliverChildBuilderDelegate(
                                       (context, index) => ItemGridCard(
                                         item: items[index],

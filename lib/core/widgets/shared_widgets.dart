@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/rental_models.dart';
 import '../theme/app_theme.dart';
 
@@ -26,8 +27,18 @@ String formatRupiah(int amount) {
 
 String formatDate(DateTime date) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
   return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
@@ -124,11 +135,7 @@ class RentalItemCard extends StatelessWidget {
   final RentalItem item;
   final VoidCallback onTap;
 
-  const RentalItemCard({
-    super.key,
-    required this.item,
-    required this.onTap,
-  });
+  const RentalItemCard({super.key, required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -146,11 +153,7 @@ class RentalItemCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 82,
-                height: 82,
-                child: _buildThumbnail(),
-              ),
+              child: SizedBox(width: 82, height: 82, child: _buildThumbnail()),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -448,10 +451,12 @@ class _ItemFormSheetState extends State<_ItemFormSheet> {
                       color: selected ? AppColors.primary : AppColors.border,
                     ),
                     labelStyle: TextStyle(
-                      color:
-                          selected ? AppColors.onPrimary : AppColors.textPrimary,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.normal,
+                      color: selected
+                          ? AppColors.onPrimary
+                          : AppColors.textPrimary,
+                      fontWeight: selected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                     onSelected: (_) => setState(() => _selectedCategory = cat),
                   );

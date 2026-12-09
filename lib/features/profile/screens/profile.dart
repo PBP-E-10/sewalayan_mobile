@@ -115,7 +115,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: EmptyStateCard(
             icon: Icons.cloud_off_rounded,
             title: 'Profil gagal dimuat',
-            subtitle: profileProvider.errorMessage ??
+            subtitle:
+                profileProvider.errorMessage ??
                 'Terjadi kesalahan saat mengambil data profil.',
             actionLabel: 'Coba Lagi',
             onAction: () => _loadProfile(auth.token!),
@@ -191,18 +192,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Icons.star_outline_rounded,
             title: 'Ulasan Saya',
             subtitle: 'Beri rating untuk sewa yang sudah selesai',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ReviewPage()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ReviewPage())),
           ),
           const SizedBox(height: 8),
           _MenuTile(
             icon: Icons.flag_outlined,
             title: 'Laporan Saya',
             subtitle: 'Laporkan masalah barang atau pengguna',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ReportPage()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ReportPage())),
           ),
           const SizedBox(height: 20),
           const _GroupTitle('LAINNYA'),
@@ -224,7 +223,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (profile.phoneNumber != null) profile.phoneNumber!,
       if (profile.location.isNotEmpty) profile.location,
     ];
-    return parts.isEmpty ? 'Atur nomor telepon, lokasi, dan bio' : parts.join(' · ');
+    return parts.isEmpty
+        ? 'Atur nomor telepon, lokasi, dan bio'
+        : parts.join(' · ');
   }
 
   Future<void> _showProfileForm(BuildContext context, Profile profile) {
@@ -369,8 +370,9 @@ class _ProfileAvatar extends StatelessWidget {
       radius: radius,
       backgroundColor: AppColors.surfaceSoft,
       backgroundImage: pictureUrl == null ? null : NetworkImage(pictureUrl),
-      onBackgroundImageError:
-          pictureUrl == null ? null : (error, stackTrace) {},
+      onBackgroundImageError: pictureUrl == null
+          ? null
+          : (error, stackTrace) {},
       child: pictureUrl == null
           ? Text(
               profile.initial,
@@ -595,8 +597,9 @@ class _ProfileFormSheetState extends State<_ProfileFormSheet> {
     super.initState();
     _bioController = TextEditingController(text: widget.profile.bio);
     _locationController = TextEditingController(text: widget.profile.location);
-    _phoneController =
-        TextEditingController(text: widget.profile.phoneNumber ?? '');
+    _phoneController = TextEditingController(
+      text: widget.profile.phoneNumber ?? '',
+    );
   }
 
   @override
@@ -805,7 +808,10 @@ class _ProfileFormSheetState extends State<_ProfileFormSheet> {
                           onPressed: isUploadingPhoto || isSaving
                               ? null
                               : _pickAndUploadPhoto,
-                          icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.photo_camera_outlined,
+                            size: 18,
+                          ),
                           label: const Text('Ganti Foto'),
                         ),
                         if (currentProfile.hasProfilePicture) ...[

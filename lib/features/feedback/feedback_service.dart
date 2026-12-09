@@ -25,10 +25,7 @@ class FeedbackService {
     final decoded = await _apiClient.get(
       '$_base/reviews/',
       token: token,
-      queryParameters: {
-        'item': ?itemId,
-        if (mine) 'mine': '1',
-      },
+      queryParameters: {'item': ?itemId, if (mine) 'mine': '1'},
     );
     return _asList(decoded).map(Review.fromJson).toList();
   }
@@ -88,10 +85,7 @@ class FeedbackService {
     final decoded = await _apiClient.get(
       _orderBase,
       token: token,
-      queryParameters: {
-        'buyer': asBuyer ? 'true' : 'false',
-        'status': status,
-      },
+      queryParameters: {'buyer': asBuyer ? 'true' : 'false', 'status': status},
     );
     return _asList(decoded).map(FeedbackOrder.fromJson).toList();
   }
