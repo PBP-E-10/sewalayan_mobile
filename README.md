@@ -95,10 +95,10 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
 
 ## AI Disclosure: 
 
-Modul Item (Jordan Manaksak Hutahaean, 2506532580)
-Alat yang digunakan: Claude (Anthropic)
-Bentuk penggunaan:
-1. Digunakan untuk memahami alur Provider/`ChangeNotifier`, integrasi Flutter dengan DRF, autentikasi token, dan penanganan error HTTP.
-2. Digunakan untuk meninjau kode service, provider, dan layar untuk mencari potensi bug (race condition, penanganan sesi 401, pemetaan error) serta risiko integrasi dengan backend.
-3. Digunakan untuk menelusuri penyebab foto yang tersimpan tetapi tidak tampil di server PWS.
-4. Digunakan untuk membantu menyusun kerangka README.
+- Modul Item (Jordan Manaksak Hutahaean, 2506532580)
+- Alat yang digunakan: Claude (Anthropic)
+- Bentuk penggunaan:
+  1. Digunakan untuk memahami alur Provider/`ChangeNotifier`, integrasi Flutter dengan DRF, autentikasi token, dan penanganan error HTTP.
+  2. Digunakan untuk meninjau kode service, provider, dan layar untuk mencari potensi bug (race condition, penanganan sesi 401, pemetaan error) serta risiko integrasi dengan backend.
+  3. Digunakan untuk menelusuri penyebab foto yang tersimpan tetapi tidak tampil di server PWS.
+  4. Digunakan untuk membantu menyusun kerangka README.
