@@ -30,9 +30,17 @@ Aplikasi ini dirancang sebagai klien mobile untuk alur utama **Sewalayan** denga
 ## 🧩 Core Modules
 
 ### 01 // User & Profile
-**Owner:** Asmiranda Ghina Winandari (`25006564882`)
+**Owner:** Asmiranda Ghina Winandari (`25066564882`)
 
 Mengelola autentikasi dan profil pengguna pada aplikasi mobile, mencakup registrasi, login, dan logout, serta pembuatan dan pembaruan data profil seperti nama, foto, bio, lokasi, dan kontak dengan pembatasan akses sesuai hak pengguna.
+
+**Pembagian kerja**
+- **Model & parsing data:** `Profile` (`lib/core/models/profile_model.dart`) dengan `fromJson`.
+- **Service API:** `AuthService` (login token, registrasi, logout ke server) dan `ProfileService` (ambil & ubah profil, unggah/hapus foto profil via multipart).
+- **State management:** `AuthProvider` (token, registrasi lalu otomatis login, logout, sesi habis) dan `ProfileProvider` (Provider/`ChangeNotifier`), termasuk pesan error per field dari server.
+- **Auth guard:** `ensureLoggedIn` mengarahkan pengguna ke halaman Login saat membuka fitur yang membutuhkan akun.
+- **Layar:** Login, Registrasi, Profil (header, ringkasan akun, bio, menu), serta form Data Diri & Foto Profil.
+- **Lainnya:** tema warna `AppColors` (`app_theme.dart`), penyesuaian tampilan 5 layar dengan desain Figma, proxy `web_dev_config.yaml` untuk debug di Chrome; endpoint DRF di app `user` pada proyek Django (serializer foto profil dengan batas 2 MB).
 
 ### 02 // Item
 **Owner:** Jordan Manaksak Hutahaean (`2506532580`)
@@ -83,6 +91,39 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 | User | Semua hak pengunjung, menyewa barang, menambah barang, serta mengubah dan menghapus barang miliknya sendiri |
 | Admin | Mengelola data platform dan memoderasi laporan; dilakukan lewat situs web [cek apakah Admin punya fitur di mobile] |
 
+## 🔗 Integrasi Mobile dan PWS
+
+Aplikasi tidak menyimpan data statis. Semua data diambil dan dikirim ke situs web Django di PWS melalui **Django REST Framework**, sehingga data di aplikasi dan situs web selalu sama.
+
+1. Pengguna login lewat `POST /api/v1/auth/token/`, Django mengembalikan **token** yang disimpan di perangkat.
+2. Permintaan yang butuh login mengirim header `Authorization: Token <token>`.
+3. Flutter memanggil endpoint secara **asinkron** (`http` + `async/await`), respons **JSON** diubah menjadi model Dart (`fromJson`) lalu ditampilkan lewat Provider/`FutureBuilder`.
+4. Django memvalidasi hak akses dan menyimpan perubahan ke database yang juga dipakai situs web.
+
+| Modul | Endpoint | Fungsi |
+|---|---|---|
+| User & Profile | `POST /api/v1/auth/token/` | Login |
+| | `POST /user/api/register/` | Registrasi |
+| | `POST /user/api/logout/` | Logout |
+| | `GET`, `PATCH /user/api/me/` | Lihat & ubah profil (termasuk foto) |
+| Item | `GET /api/v1/categories/` | Daftar kategori |
+| | `GET`, `POST /api/v1/items/` | Katalog & tambah barang |
+| | `GET`, `PATCH`, `DELETE /api/v1/items/{id}/` | Detail, ubah, hapus barang |
+| Rental | `GET /order/api/new/order/` | Daftar pesanan |
+| | `POST /order/api/new/order/create/{item_id}` | Ajukan sewa |
+| | `POST /order/api/new/order/{id}/accept/` · `pay/` · `pick-up/` · `finish/` · `decline/` | Ubah status pesanan |
+| Review & Report | `GET /review/api/reviews/` · `POST /review/api/reviews/order/{order_id}/` · `DELETE /review/api/reviews/{id}/` | Ulasan |
+| | `GET /review/api/reports/` · `POST /review/api/reports/order/{order_id}/` | Laporan |
+
+---
+
+## Desain & Video Promosi
+
+- **Desain Figma:** [Figma Sewalayan](https://www.figma.com/design/qP4DU0WQfFvmYW4L7eyNNU/SEWALAYAN?node-id=0-1)
+- **Video Promosi:** [Video Promosi Sewalayan](https://drive.google.com/drive/folders/1DeN5J_ZhlKDWdpsKr4FCbu8u6emah-fg?usp=sharing)
+
+---
+
 ---
 
 ## Public API
@@ -130,3 +171,11 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
   2. Digunakan untuk meninjau ketidaksesuaian antara model Flutter (OrderStatus, RentalOrder) dan respons API, lalu membantu menyusun ulang model tersebut.
   3. Digunakan untuk membantu menulis endpoint pembuatan order di DRF (projek web sewalayan) dan serializer inputnya, mengikuti logika view Django yang sudah ada.
   4. Digunakan untuk membantu menyusun OrderService di Flutter dengan pola yang selaras dengan kelompok.
+
+
+### Modul User & Profile (Asmiranda Ghina Winandari, 25006564882)
+- Alat yang digunakan: Claude (Anthropic)
+- Bentuk penggunaan:
+  1. Membantu menyusun dan memahami kode model `Profile`, `AuthService`, `ProfileService`, `AuthProvider`, `ProfileProvider`, auth guard, halaman Registrasi, unggah foto profil, serta serializer foto profil di Django.
+  2. Mencari penyebab error `ProviderNotFound`, `setState` yang mengembalikan `Future`, dan respons "server tidak valid" akibat proxy Chrome yang belum mencakup semua endpoint.
+  3. Membantu menyesuaikan warna dan tampilan aplikasi dengan desain Figma, serta video promosi.
