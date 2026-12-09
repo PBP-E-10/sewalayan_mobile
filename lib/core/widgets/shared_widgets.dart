@@ -33,20 +33,20 @@ String formatDate(DateTime date) {
 }
 
 IconData categoryIcon(String category) {
-  switch (category) {
-    case 'Elektronik':
-      return Icons.devices_rounded;
-    case 'Kamera':
-      return Icons.camera_alt_rounded;
-    case 'Outdoor':
-      return Icons.terrain_rounded;
-    case 'Kendaraan':
-      return Icons.two_wheeler_rounded;
-    case 'Olahraga':
-      return Icons.sports_soccer_rounded;
-    default:
-      return Icons.inventory_2_rounded;
+  final name = category.toLowerCase();
+  if (name.contains('musik')) return Icons.music_note_rounded;
+  if (name.contains('kamera') || name.contains('foto')) {
+    return Icons.photo_camera_outlined;
   }
+  if (name.contains('elektronik')) return Icons.devices_rounded;
+  if (name.contains('outdoor') || name.contains('camping')) {
+    return Icons.terrain_rounded;
+  }
+  if (name.contains('perkakas')) return Icons.handyman_outlined;
+  if (name.contains('pesta')) return Icons.celebration_outlined;
+  if (name.contains('olahraga')) return Icons.sports_soccer_rounded;
+  if (name.contains('kendaraan')) return Icons.two_wheeler_rounded;
+  return Icons.inventory_2_outlined;
 }
 
 class EmptyStateCard extends StatelessWidget {
