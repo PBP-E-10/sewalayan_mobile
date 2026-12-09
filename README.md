@@ -20,7 +20,7 @@ Aplikasi ini dirancang sebagai klien mobile untuk alur utama **Sewalayan** denga
 
 | Nama | NPM | Tanggung Jawab Modul |
 | :--- | :--- | :--- |
-| **Asmiranda Ghina Winandari** | `25006564882` | **User & Profile** |
+| **Asmiranda Ghina Winandari** | `25066564882` | **User & Profile** |
 | **Jordan Manaksak Hutahaean** | `2506532580` | **Item** |
 | **Faeiz Faiza Fasha** | `2506602196` | **Rental** |
 | **Lavida Yuthiana Faizah** | `2506605941` | **Review and Report** |
@@ -55,6 +55,13 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 
 * **User:** Dapat menyewakan barang, mencari dan menyewa barang milik pengguna lain, mengelola profil, menjalankan alur penyewaan, memberikan ulasan, serta mengajukan laporan atas barang atau pengguna yang bermasalah.
 * **Admin:** Bertugas mengelola data platform, memantau dan memproses laporan pengguna, serta melakukan moderasi konten atau akun yang melanggar aturan demi menjaga keamanan dan kenyamanan ekosistem **Sewalayan**.
+
+---
+
+## Desain & Video Promosi
+
+- **Desain Figma:** [Figma Sewalayan](https://www.figma.com/design/qP4DU0WQfFvmYW4L7eyNNU/SEWALAYAN?node-id=0-1)
+- **Video Promosi:** [Video Promosi Sewalayan](https://drive.google.com/drive/folders/1DeN5J_ZhlKDWdpsKr4FCbu8u6emah-fg?usp=sharing)
 
 ---
 
