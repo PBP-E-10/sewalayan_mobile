@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sewalayan_mobile/core/theme/app_theme.dart';
-import 'package:sewalayan_mobile/home.dart';
-import 'package:sewalayan_mobile/features/order/screens/order.dart';
-import 'package:sewalayan_mobile/features/items/screens/item.dart';
-import 'package:sewalayan_mobile/features/profile/screens/profile.dart';
-import 'package:sewalayan_mobile/features/feedback/screens/review.dart';
-import 'package:sewalayan_mobile/features/feedback/screens/report.dart';
+
+import '../routes.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
+
+  void _open(BuildContext context, String route) {
+    final navigator = Navigator.of(context);
+    final currentRoute = ModalRoute.of(context)?.settings.name;
+    navigator.pop();
+    if (currentRoute != route) navigator.pushNamed(route);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,62 +37,32 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const HomeScreen()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.home),
           ),
           ListTile(
             leading: const Icon(Icons.money_sharp),
             title: const Text('Order'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const OrderScreen()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.orders),
           ),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),
             title: const Text('Item'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ItemPage()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.items),
           ),
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Profile'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ProfileScreen()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.profile),
           ),
           ListTile(
             leading: const Icon(Icons.star_outline),
             title: const Text('Review'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ReviewPage()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.reviews),
           ),
           ListTile(
             leading: const Icon(Icons.flag_outlined),
             title: const Text('Report'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ReportPage()),
-              );
-            },
+            onTap: () => _open(context, AppRoutes.reports),
           ),
         ],
       ),

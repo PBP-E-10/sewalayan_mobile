@@ -58,23 +58,31 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 
 ---
 
-## 🔗 Alur Integrasi Data (Mobile ↔ Situs Web PWS)
+## Integrasi mobile dan PWS
 
-Seluruh data aplikasi tetap tersimpan di situs web Django Proyek Tengah Semester (`https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id`). Aplikasi Flutter tidak menyimpan data statis; semua data diambil dan dikirim melalui web service **Django REST Framework**.
+Flutter menggunakan Django REST Framework di [PWS Sewalayan](https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id). Pengguna publik dapat membaca katalog dan detail. Aksi milik pengguna memakai token dari `POST /api/v1/auth/token/`. Pilihan kategori berasal dari `GET /api/v1/categories/`. Katalog dan situs web membaca data barang dari backend yang sama. Pembuatan memakai `POST /api/v1/items/`, sedangkan pembaruan dan penghapusan memakai `PATCH` dan `DELETE /api/v1/items/{id}/`. Foto opsional dikirim sebagai multipart. Django memvalidasi hak pemilik dan menghitung grade final.
 
-1. **Login:** Flutter mengirim `POST /api/v1/auth/token/` berisi `username` dan `password`. Django mengembalikan `token`, lalu token disimpan dengan `flutter_secure_storage`.
-2. **Request:** setiap pemanggilan API lewat `ApiClient` (`lib/core/api_client.dart`) menyertakan header `Authorization: Token <token>`. Django memverifikasi token dengan `TokenAuthentication`.
-3. **Respons JSON:** serializer DRF mengubah model Django menjadi JSON. Di Flutter, JSON di-*parse* menjadi model Dart (`lib/core/models/`) dengan `fromJson`, lalu ditampilkan oleh widget.
-4. **Perubahan data:** form di aplikasi mengirim `POST`/`PATCH`/`DELETE` ke endpoint yang sama, sehingga perubahan langsung terlihat juga di situs web (dan sebaliknya).
+- [Wireframe sementara modul Item](docs/item-wireframe.html)
+- [Skrip demo integrasi web dan Flutter](docs/demo.md)
+- [Halaman GitHub Releases](https://github.com/PBP-E-10/sewalayan_mobile/releases)
 
-### Endpoint Modul Review & Report
+## Build Android
 
-| Method | Endpoint | Fungsi di aplikasi |
-| :--- | :--- | :--- |
-| `GET` | `/review/api/reviews/?item=<id>` | Rata-rata rating & daftar ulasan di detail barang |
-| `GET` | `/review/api/reviews/?mine=1` | Tab "Ulasan Saya" |
-| `POST` / `PATCH` | `/review/api/reviews/order/<uuid>/` | Tulis / ubah ulasan untuk pesanan yang sudah selesai |
-| `DELETE` | `/review/api/reviews/<id>/` | Hapus ulasan milik sendiri |
-| `GET` | `/review/api/reports/` | Halaman "Laporan Saya" |
-| `POST` | `/review/api/reports/order/<uuid>/` | Buat laporan (barang otomatis dinonaktifkan sampai ditinjau admin) |
-| `GET` | `/order/api/new/order/?status=finished` | Daftar pesanan selesai yang bisa diulas / dilaporkan |
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+```
+
+APK lokal berada di `build/app/outputs/flutter-apk/app-release.apk`. Workflow `android` di `bitrise.yml` menyimpan APK sebagai `sewalayan.apk` pada tab artefak build.
+
+## Pengembangan di Chrome
+
+Jalankan `flutter run -d chrome` dari branch `refactor/item-ui-use-api`.
+Server dev Flutter meneruskan permintaan `/api/v1/` ke PWS melalui
+`web_dev_config.yaml`, sehingga Chrome mengakses API dari origin yang sama
+dengan aplikasi. Gunakan konfigurasi default ini saat menguji PWS di Chrome.
+`BASE_URL` atau `API_BASE_URL` mengarahkan aplikasi langsung ke backend pilihanmu.
+Untuk hosting Flutter Web di produksi, backend atau reverse proxy hosting perlu
+mendukung origin situs web tersebut.

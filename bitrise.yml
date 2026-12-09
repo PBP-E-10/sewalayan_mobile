@@ -1,0 +1,21 @@
+format_version: '13'
+project_type: flutter
+workflows:
+  android:
+    steps:
+    - git-clone@8: {}
+    - flutter-installer@0:
+        inputs:
+        - version: 3.47.9
+    - script@1:
+        title: Verify Flutter and build APK
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            flutter pub get
+            flutter analyze --no-pub
+            flutter test --no-pub
+            flutter build apk --release --no-pub --dart-define=API_BASE_URL=https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id
+            cp build/app/outputs/flutter-apk/app-release.apk "$BITRISE_DEPLOY_DIR/sewalayan.apk"
+    - deploy-to-bitrise-io@2: {}

@@ -31,6 +31,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       _token = await _authService.readSavedToken();
       _username = await _authService.readSavedUsername();
+    } catch (_) {
+      _token = null;
+      _username = null;
     } finally {
       _isInitializing = false;
       notifyListeners();
@@ -58,7 +61,7 @@ class AuthProvider extends ChangeNotifier {
     } on ApiException catch (e) {
       _errorMessage = _loginErrorMessage(e);
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = 'Gagal terhubung ke server. Periksa koneksi internetmu.';
       return false;
     } finally {
@@ -91,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
       _isSubmitting = false;
       notifyListeners();
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = 'Gagal terhubung ke server. Periksa koneksi internetmu.';
       _isSubmitting = false;
       notifyListeners();
