@@ -30,29 +30,27 @@ class ProfileService {
     return _parseProfile(decoded);
   }
 
-    Future<Profile> uploadProfilePicture({
+  Future<Profile> uploadProfilePicture({
     required String token,
     required List<int> bytes,
     required String filename,
   }) async {
-    final request = http.MultipartRequest(
-      'PATCH',
-      _apiClient.buildUri(myProfilePath),
-    )
-      ..headers.addAll(_apiClient.buildHeaders(token: token))
-      ..files.add(
-        http.MultipartFile.fromBytes(
-          'profile_picture',
-          bytes,
-          filename: filename,
-        ),
-      );
+    final request =
+        http.MultipartRequest('PATCH', _apiClient.buildUri(myProfilePath))
+          ..headers.addAll(_apiClient.buildHeaders(token: token))
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'profile_picture',
+              bytes,
+              filename: filename,
+            ),
+          );
 
     final http.Response response;
     try {
       final streamed = await request.send().timeout(
-            const Duration(seconds: 60),
-          );
+        const Duration(seconds: 60),
+      );
       response = await http.Response.fromStream(streamed);
     } catch (_) {
       throw const ApiException(
@@ -73,10 +71,7 @@ class ProfileService {
   }
 
   Future<Profile> removeProfilePicture({required String token}) {
-    return updateMyProfile(
-      token: token,
-      changes: {'profile_picture': null},
-    );
+    return updateMyProfile(token: token, changes: {'profile_picture': null});
   }
 
   Profile _parseProfile(dynamic decoded) {
@@ -89,7 +84,7 @@ class ProfileService {
     return Profile.fromJson(decoded);
   }
 
-    static String _extractMessage(String body) {
+  static String _extractMessage(String body) {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) {
@@ -100,5 +95,4 @@ class ProfileService {
     } catch (_) {}
     return 'Gagal mengunggah foto profil.';
   }
-
 }

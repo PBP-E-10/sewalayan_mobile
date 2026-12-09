@@ -74,7 +74,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Akun berhasil dibuat. Selamat datang!')),
+          const SnackBar(
+            content: Text('Akun berhasil dibuat. Selamat datang!'),
+          ),
         );
       navigator.pop(true);
       return;
@@ -123,10 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 6),
               const Text(
                 'Daftar untuk mulai menyewa dan menyewakan barang di Sewalayan.',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
               ),
               const SizedBox(height: 24),
               TextFormField(
@@ -216,8 +215,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   TextButton(
-                    onPressed:
-                        isSubmitting ? null : () => Navigator.of(context).pop(),
+                    onPressed: isSubmitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     child: const Text(
                       'Masuk',
                       style: TextStyle(fontWeight: FontWeight.w700),

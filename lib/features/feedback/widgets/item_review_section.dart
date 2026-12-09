@@ -75,7 +75,7 @@ class _ItemReviewSectionState extends State<ItemReviewSection> {
         final average = reviews.isEmpty
             ? 0.0
             : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
-                reviews.length;
+                  reviews.length;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,8 +87,9 @@ class _ItemReviewSectionState extends State<ItemReviewSection> {
                 children: [
                   Text(
                     reviews.isEmpty ? '-' : average.toStringAsFixed(1),
-                    style: textTheme.displaySmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: textTheme.displaySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Column(

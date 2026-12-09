@@ -8,7 +8,6 @@ abstract final class AppRoutes {
   static const String itemForm = '/items/form';
   static const String myItems = '/items/mine';
 
-  
   static const String profile = '/profile';
   static const String orders = '/orders';
   static const String reviews = '/reviews';

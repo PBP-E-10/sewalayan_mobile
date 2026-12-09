@@ -56,9 +56,8 @@ class _ReportFormPageState extends State<ReportFormPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(feedbackErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(feedbackErrorMessage(e))));
     }
   }
 
@@ -78,8 +77,10 @@ class _ReportFormPageState extends State<ReportFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(order.itemName,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    order.itemName,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     'Yang dilaporkan: ${order.counterpart} '

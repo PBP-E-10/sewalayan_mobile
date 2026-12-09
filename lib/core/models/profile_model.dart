@@ -29,9 +29,8 @@ class Profile {
     );
   }
 
-    String get initial =>
-      username.isNotEmpty ? username[0].toUpperCase() : '?';
+  String get initial => username.isNotEmpty ? username[0].toUpperCase() : '?';
 
-    bool get hasProfilePicture =>
+  bool get hasProfilePicture =>
       profilePicture != null && profilePicture!.trim().isNotEmpty;
 }

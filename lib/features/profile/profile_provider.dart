@@ -81,7 +81,7 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
-    Future<bool> uploadPhoto(
+  Future<bool> uploadPhoto(
     String token, {
     required List<int> bytes,
     required String filename,

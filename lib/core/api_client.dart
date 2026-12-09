@@ -11,8 +11,8 @@ class ApiClient {
     http.Client? client,
     String? baseUrl,
     this.timeout = const Duration(seconds: 20),
-  })  : _client = client ?? http.Client(),
-        baseUrl = baseUrl ?? apiRequestBaseUrl;
+  }) : _client = client ?? http.Client(),
+       baseUrl = baseUrl ?? apiRequestBaseUrl;
 
   final http.Client _client;
   final String baseUrl;
@@ -38,13 +38,8 @@ class ApiClient {
     return uri.replace(queryParameters: cleanedQuery);
   }
 
-  Map<String, String> buildHeaders({
-    String? token,
-    bool jsonBody = false,
-  }) {
-    final headers = <String, String>{
-      'Accept': 'application/json',
-    };
+  Map<String, String> buildHeaders({String? token, bool jsonBody = false}) {
+    final headers = <String, String>{'Accept': 'application/json'};
     if (jsonBody) {
       headers['Content-Type'] = 'application/json; charset=UTF-8';
     }
@@ -59,44 +54,38 @@ class ApiClient {
     Map<String, String>? queryParameters,
     String? token,
   }) {
-    return _send(() => _client.get(
-          buildUri(path, queryParameters),
-          headers: buildHeaders(token: token),
-        ));
+    return _send(
+      () => _client.get(
+        buildUri(path, queryParameters),
+        headers: buildHeaders(token: token),
+      ),
+    );
   }
 
-  Future<dynamic> post(
-    String path, {
-    Object? body,
-    String? token,
-  }) {
-    return _send(() => _client.post(
-          buildUri(path),
-          headers: buildHeaders(token: token, jsonBody: body != null),
-          body: body == null ? null : jsonEncode(body),
-        ));
+  Future<dynamic> post(String path, {Object? body, String? token}) {
+    return _send(
+      () => _client.post(
+        buildUri(path),
+        headers: buildHeaders(token: token, jsonBody: body != null),
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
   }
 
-  Future<dynamic> patch(
-    String path, {
-    Object? body,
-    String? token,
-  }) {
-    return _send(() => _client.patch(
-          buildUri(path),
-          headers: buildHeaders(token: token, jsonBody: body != null),
-          body: body == null ? null : jsonEncode(body),
-        ));
+  Future<dynamic> patch(String path, {Object? body, String? token}) {
+    return _send(
+      () => _client.patch(
+        buildUri(path),
+        headers: buildHeaders(token: token, jsonBody: body != null),
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
   }
 
-  Future<void> delete(
-    String path, {
-    String? token,
-  }) async {
-    await _send(() => _client.delete(
-          buildUri(path),
-          headers: buildHeaders(token: token),
-        ));
+  Future<void> delete(String path, {String? token}) async {
+    await _send(
+      () => _client.delete(buildUri(path), headers: buildHeaders(token: token)),
+    );
   }
 
   /// POST multipart (tambah barang + foto). [filePath] opsional.
@@ -134,7 +123,9 @@ class ApiClient {
         ..headers.addAll(buildHeaders(token: token))
         ..fields.addAll(fields);
       if (filePath != null) {
-        request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+        request.files.add(
+          await http.MultipartFile.fromPath(fileField, filePath),
+        );
       }
       final streamed = await _client.send(request);
       return http.Response.fromStream(streamed);
