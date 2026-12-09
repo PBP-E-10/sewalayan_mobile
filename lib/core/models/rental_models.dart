@@ -1,32 +1,26 @@
 import 'package:flutter/foundation.dart';
 
 enum OrderStatus {
-  berlangsung,
-  selesai,
-  dibatalkan;
+  requested('requested', 'Diajukan'),
+  accepted('accepted', 'Disetujui'),
+  paid('paid', 'Terbayar'),
+  pickedUp('picked-up', 'Dipakai'),
+  finished('finished', 'Selesai');
 
-  String get label {
-    switch (this) {
-      case OrderStatus.berlangsung:
-        return 'Berlangsung';
-      case OrderStatus.selesai:
-        return 'Selesai';
-      case OrderStatus.dibatalkan:
-        return 'Dibatalkan';
-    }
-  }
+  const OrderStatus(this.apiValue, this.label);
 
-  static OrderStatus fromString(String value) {
-    switch (value.toLowerCase()) {
-      case 'selesai':
-      case 'completed':
-        return OrderStatus.selesai;
-      case 'dibatalkan':
-      case 'cancelled':
-        return OrderStatus.dibatalkan;
-      default:
-        return OrderStatus.berlangsung;
-    }
+  final String apiValue;
+  final String label;
+
+  bool get isRented =>
+      this == accepted || this == paid || this == pickedUp;
+
+  static OrderStatus fromApi(String value) {
+    final v = value.trim().toLowerCase();
+    return OrderStatus.values.firstWhere(
+      (s) => s.apiValue == v,
+      orElse: () => throw FormatException('Status order tidak dikenal: $value'),
+    );
   }
 }
 
@@ -107,61 +101,70 @@ class RentalItem {
 }
 
 class RentalOrder {
-  final String id;
-  final RentalItem item;
-  final DateTime startDate;
-  final DateTime endDate;
-  final int totalPrice;
+  final String id; // UUID
+  final String itemId;
+  final String itemName;
+  final String owner; // username
+  final String buyer; // username
   final OrderStatus status;
+  final String statusDetails;
+  final int purchasePrice;
+  final DateTime createdAt;
+  final DateTime takenAt;
+  final DateTime returnedAt;
+  final bool isBuyer;
+  final bool isOwner;
 
   const RentalOrder({
     required this.id,
-    required this.item,
-    required this.startDate,
-    required this.endDate,
-    required this.totalPrice,
-    this.status = OrderStatus.berlangsung,
+    required this.itemId,
+    required this.itemName,
+    required this.owner,
+    required this.buyer,
+    required this.status,
+    required this.statusDetails,
+    required this.purchasePrice,
+    required this.createdAt,
+    required this.takenAt,
+    required this.returnedAt,
+    required this.isBuyer,
+    required this.isOwner,
   });
 
-  RentalOrder copyWith({
-    String? id,
-    RentalItem? item,
-    DateTime? startDate,
-    DateTime? endDate,
-    int? totalPrice,
-    OrderStatus? status,
-  }) {
-    return RentalOrder(
-      id: id ?? this.id,
-      item: item ?? this.item,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
-      totalPrice: totalPrice ?? this.totalPrice,
-      status: status ?? this.status,
-    );
+  int get durationDays {
+    final diff = returnedAt.difference(takenAt).inDays;
+    return diff < 1 ? 1 : diff;
   }
+
+  int get totalPrice => purchasePrice * durationDays;
+
+  // Which buttons to show; mirrors the permission checks in api_views.py
+  bool get canAccept => isOwner && status == OrderStatus.requested;
+  bool get canDecline => isOwner && status == OrderStatus.requested;
+  bool get canPay => isBuyer && status == OrderStatus.accepted;
+  bool get canPickUp => isBuyer && status == OrderStatus.paid;
+  bool get canFinish => isOwner && status == OrderStatus.pickedUp;
 
   factory RentalOrder.fromJson(Map<String, dynamic> json) {
     return RentalOrder(
-      id: json['id']?.toString() ?? '',
-      item: RentalItem.fromJson(json['item'] as Map<String, dynamic>),
-      startDate: DateTime.parse(json['start_date'] as String),
-      endDate: DateTime.parse(json['end_date'] as String),
-      totalPrice: (json['total_price'] ?? 0) as int,
-      status: OrderStatus.fromString(json['status']?.toString() ?? ''),
+      id: json['id'].toString(),
+      itemId: json['item_id'].toString(),
+      itemName: json['item_name'] as String? ?? '',
+      owner: json['owner'] as String? ?? '',
+      buyer: json['buyer'] as String? ?? '',
+      status: OrderStatus.fromApi(json['status'] as String),
+      statusDetails: json['status_details'] as String? ?? '',
+      purchasePrice: _parseMoney(json['purchase_price']),
+      createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      takenAt: DateTime.parse(json['taken_at'] as String).toLocal(),
+      returnedAt: DateTime.parse(json['returned_at'] as String).toLocal(),
+      isBuyer: json['is_buyer'] as bool? ?? false,
+      isOwner: json['is_owner'] as bool? ?? false,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'item': item.toJson(),
-      'start_date': startDate.toIso8601String(),
-      'end_date': endDate.toIso8601String(),
-      'total_price': totalPrice,
-      'status': status.name,
-    };
-  }
+  static int _parseMoney(dynamic v) =>
+      v is num ? v.round() : double.parse(v.toString()).round();
 }
 
 class UserProfile {
@@ -216,7 +219,6 @@ class UserProfile {
   }
 }
 
-/// Wadah data dinamis (mulai kosong, bisa diisi manual dari form maupun dari API Django).
 class RentalStore extends ChangeNotifier {
   RentalStore._();
   static final RentalStore instance = RentalStore._();
@@ -268,12 +270,20 @@ class RentalStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateOrderStatus(String orderId, OrderStatus status) {
-    final index = _orders.indexWhere((e) => e.id == orderId);
+  /// Swap in the server's version of an order (accept/pay/pick-up/finish all
+  /// return the full updated order).
+  void replaceOrder(RentalOrder updated) {
+    final index = _orders.indexWhere((e) => e.id == updated.id);
     if (index != -1) {
-      _orders[index] = _orders[index].copyWith(status: status);
+      _orders[index] = updated;
       notifyListeners();
     }
+  }
+
+  /// Used after decline (the server deletes the order).
+  void removeOrder(String orderId) {
+    _orders.removeWhere((e) => e.id == orderId);
+    notifyListeners();
   }
 
   // --- Operasi Profil ---
