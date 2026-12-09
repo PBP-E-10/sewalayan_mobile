@@ -52,7 +52,14 @@ Mengelola data barang yang disewakan: melihat katalog, mencari, memfilter, melih
 ### 03 // Rental
 **Owner:** Faeiz Faiza Fasha (`2506602196`)
 
-Mengelola alur penyewaan barang di aplikasi mobile dari tahap pengajuan hingga selesai, meliputi pemilihan tanggal sewa, kalkulasi total biaya, pemantauan riwayat penyewaan, serta pengelolaan status rental (`Pending`, `Accepted`, `Active`, `Completed`, dan `Cancelled`).
+Mengelola alur penyewaan barang di aplikasi mobile dari tahap pengajuan hingga selesai, meliputi pemilihan tanggal sewa, kalkulasi total biaya, pemantauan pesanan sebagai penyewa maupun pemilik, serta pengelolaan status order (Diajukan, Disetujui, Terbayar, Dipakai, dan Selesai) dengan aksi yang berbeda untuk setiap peran.
+
+**Pembagian kerja**
+- **Model & parsing data:** `OrderStatus` dan `RentalOrder` (`RentalOrder.fromJson`), serta aturan aksi per peran (`canAccept`, `canPay`, `canPickUp`, `canFinish`) yang mengikuti izin di backend.
+- **Backend (DRF):** endpoint pembuatan order beserta serializer inputnya, mengikuti logika view Django yang sudah ada: status awal `requested`, harga per hari diambil dari barang.
+- **Service API:** `OrderService`, interface API untuk melihat daftar order sebagai penyewa dan pemilik, membuat order, menyetujui, menolak, membayar, mengambil barang, menyelesaikan pesanan.
+- **State management:** `RentalStore` untuk menyimpan daftar order (`setOrders`, `replaceOrder`, `removeOrder`), memuat ulang order setelah pengajuan disetujui karena pengajuan lain otomatis ditolak oleh server.
+- **Layar:** Daftar Pesanan, dan Detail Pesanan.
 
 ### 04 // Review and Report
 **Owner:** Lavida Yuthiana Faizah (`2506605941`)
@@ -78,12 +85,6 @@ Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating 
 
 ---
 
-## Integrasi mobile dan PWS
-
-
-
----
-
 ## Public API
 - [OpenStreetMap](https://www.openstreetmap.org)
 
@@ -102,7 +103,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
 
 ## AI Disclosure: 
 
-- Modul Item (Jordan Manaksak Hutahaean, 2506532580)
+### Modul Item (Jordan Manaksak Hutahaean, 2506532580)
 - Alat yang digunakan: Claude (Anthropic)
 - Bentuk penggunaan:
   1. Digunakan untuk memahami alur Provider/`ChangeNotifier`, integrasi Flutter dengan DRF, autentikasi token, dan penanganan error HTTP.
@@ -110,7 +111,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
   3. Digunakan untuk menelusuri penyebab foto yang tersimpan tetapi tidak tampil di server PWS.
   4. Digunakan untuk membantu menyusun kerangka README.
 
-- Modul Review and Report (Lavida Yuthiana Faizah, 2506605941)
+### Modul Review and Report (Lavida Yuthiana Faizah, 2506605941)
 - Alat yang digunakan: Claude (Anthropic)
 - Bentuk penggunaan:
   1. **Penyusunan kode:** Claude digunakan sebagai referensi dalam proses penyusunan kode, terutama untuk endpoint Django REST Framework (serializer dan view pada app review) serta beberapa bagian kode Flutter (Review, Report, FeedbackOrder, FeedbackService, halaman Ulasan dan Laporan, ItemReviewSection, dan FeedbackMenuCard).
@@ -121,3 +122,11 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
   2. Menerapkan kode ke repositori secara bertahap, menggabungkan dengan `main`, menjalankan `flutter analyze`, dan berkoordinasi dengan anggota lain soal file bersama (detail barang dan profil).
   3. Memahami dan dapat menjelaskan setiap bagian kode yang digunakan.
 - Seluruh kode hasil bantuan AI telah ditinjau dan disesuaikan sebelum digabungkan.
+
+### Modul Order/Rental (Faeiz Faiza Fasha, 2506602196)
+- Model AI yang digunakan: Claude (Anthropic)
+- Bentuk penggunaan:
+  1. Digunakan untuk memahami cara API Order di DRF terhubung dengan aplikasi Flutter: alur status order, format JSON, autentikasi token, dan penanganan error.
+  2. Digunakan untuk meninjau ketidaksesuaian antara model Flutter (OrderStatus, RentalOrder) dan respons API, lalu membantu menyusun ulang model tersebut.
+  3. Digunakan untuk membantu menulis endpoint pembuatan order di DRF (projek web sewalayan) dan serializer inputnya, mengikuti logika view Django yang sudah ada.
+  4. Digunakan untuk membantu menyusun OrderService di Flutter dengan pola yang selaras dengan kelompok.
