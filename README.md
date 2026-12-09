@@ -57,7 +57,14 @@ Mengelola alur penyewaan barang di aplikasi mobile dari tahap pengajuan hingga s
 ### 04 // Review and Report
 **Owner:** Lavida Yuthiana Faizah (`2506605941`)
 
-Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating (`1–5`) serta menambah, mengubah, atau menghapus ulasan pada pesanan yang telah selesai; ulasan dan rata-rata rating ditampilkan pada detail barang. Pengguna juga dapat melaporkan barang atau pengguna bermasalah dari detail pesanan—barang terkait akan dinonaktifkan sementara hingga ditinjau admin untuk ditandai, diblokir pengguna terlapornya, atau diaktifkan kembali.
+Mengelola sistem ulasan dan pelaporan pengguna. Penyewa dapat memberikan rating (`1–5`) serta menambah, mengubah, atau menghapus ulasan pada pesanan yang telah selesai; ulasan dan rata-rata rating ditampilkan pada detail barang. Pengguna juga dapat melaporkan barang atau pengguna bermasalah dari pesanannya—barang terkait akan dinonaktifkan sementara hingga ditinjau admin.
+
+**Pembagian kerja**
+- **Model & parsing data:** `Review`, `Report`, `FeedbackOrder` (`lib/core/models/`), masing-masing dengan `fromJson`.
+- **Service API:** `FeedbackService` (`lib/features/feedback/feedback_service.dart`): ambil ulasan, tulis/ubah/hapus ulasan, ambil laporan, buat laporan, ambil pesanan selesai.
+- **State management:** `StatefulWidget` + `FutureBuilder`; token login dibaca dari `AuthProvider`.
+- **Layar:** Ulasan Saya (tab Belum Diulas & Ulasan Saya), Tulis/Ubah Ulasan, Laporan Saya, Buat Laporan.
+- **Lainnya:** `ItemReviewSection` (rating & ulasan di detail barang), `FeedbackMenuCard` (menu di Profil), widget bintang rating; endpoint DRF di app `review` pada proyek Django.
 
 ---
 
@@ -102,3 +109,15 @@ flutter build apk --release --dart-define=API_BASE_URL=https://faeiz-faiza-sewal
   2. Digunakan untuk meninjau kode service, provider, dan layar untuk mencari potensi bug (race condition, penanganan sesi 401, pemetaan error) serta risiko integrasi dengan backend.
   3. Digunakan untuk menelusuri penyebab foto yang tersimpan tetapi tidak tampil di server PWS.
   4. Digunakan untuk membantu menyusun kerangka README.
+
+- Modul Review and Report (Lavida Yuthiana Faizah, 2506605941)
+- Alat yang digunakan: Claude (Anthropic)
+- Bentuk penggunaan:
+  1. **Penyusunan kode:** Claude digunakan sebagai referensi dalam proses penyusunan kode, terutama untuk endpoint Django REST Framework (serializer dan view pada app review) serta beberapa bagian kode Flutter (Review, Report, FeedbackOrder, FeedbackService, halaman Ulasan dan Laporan, ItemReviewSection, dan FeedbackMenuCard).
+  2. **Pembelajaran:** memahami alur Flutter–DRF (token, `fromJson`, `FutureBuilder`).
+  3. **Debugging:** merapikan hasil `flutter analyze`, menyesuaikan navigasi setelah UI berubah ke bottom navigation, menelusuri error `MaterialLocalizations` dan 404 saat dijalankan di Chrome.
+- Peran saya:
+  1. Menentukan cakupan fitur modul (ulasan untuk pesanan selesai, laporan dari pesanan) mengikuti modul review dan report di situs web.
+  2. Menerapkan kode ke repositori secara bertahap, menggabungkan dengan `main`, menjalankan `flutter analyze`, dan berkoordinasi dengan anggota lain soal file bersama (detail barang dan profil).
+  3. Memahami dan dapat menjelaskan setiap bagian kode yang digunakan.
+- Seluruh kode hasil bantuan AI telah ditinjau dan disesuaikan sebelum digabungkan.
