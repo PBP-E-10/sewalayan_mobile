@@ -117,7 +117,7 @@ class _BerandaTab extends StatelessWidget {
         final itemProvider = context.watch<ItemProvider>();
         final items = itemProvider.allItems;
         final activeOrders = store.orders
-            .where((o) => o.status == OrderStatus.berlangsung)
+            .where((o) => o.status != OrderStatus.finished)
             .length;
 
         final displayName = (user != null && user.fullName.isNotEmpty)
