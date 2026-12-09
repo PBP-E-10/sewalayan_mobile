@@ -30,7 +30,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _loadProfile(String token) async {
     final profileProvider = context.read<ProfileProvider>();
     final auth = context.read<AuthProvider>();
-    setState(() => _activity = _loadActivity(token));
+    final activity = _loadActivity(token);
+    setState(() {
+      _activity = activity;
+    });
     await profileProvider.loadMyProfile(token);
     if (!mounted) return;
     if (profileProvider.isSessionExpired) {
