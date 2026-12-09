@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'features/order/screens/item_rental_sheet.dart';
-
 import 'package:provider/provider.dart';
 
-import 'core/models/rental_models.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/shared_widgets.dart';
+import 'features/auth/auth_provider.dart';
+import 'features/items/item_form_data.dart';
+import 'features/items/item_model.dart';
 import 'features/items/item_provider.dart';
+import 'features/items/item_service.dart';
 import 'features/items/screens/catalog_screen.dart';
-import 'features/items/screens/item_form_screen.dart';
-import 'features/items/widgets/item_card.dart';
 import 'features/items/screens/item_detail_screen.dart';
+import 'features/items/widgets/item_grid_card.dart';
+import 'features/items/widgets/item_image.dart';
+import 'features/order/screens/item_rental_sheet.dart';
 import 'features/order/screens/order.dart';
 import 'features/profile/screens/profile.dart';
 
@@ -61,19 +62,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: pages),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+          color: AppColors.surface,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 12,
+              offset: Offset(0, -2),
+            ),
+          ],
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: _switchTab,
           type: BottomNavigationBarType.fixed,
+          elevation: 0,
           backgroundColor: AppColors.surface,
           selectedItemColor: AppColors.primary,
           unselectedItemColor: AppColors.textSecondary,
-          selectedFontSize: 12,
-          unselectedFontSize: 12,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
@@ -102,300 +112,370 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _BerandaTab extends StatelessWidget {
+class _BerandaTab extends StatefulWidget {
+  const _BerandaTab({required this.onSwitchTab});
+
   final ValueChanged<int> onSwitchTab;
 
-  const _BerandaTab({required this.onSwitchTab});
+  @override
+  State<_BerandaTab> createState() => _BerandaTabState();
+}
+
+class _BerandaTabState extends State<_BerandaTab> {
+  late Future<List<ItemCategory>> _categories;
+
+  @override
+  void initState() {
+    super.initState();
+    _categories = context.read<ItemService>().fetchCategories();
+  }
+
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) return 'Selamat pagi';
+    if (hour < 15) return 'Selamat siang';
+    if (hour < 18) return 'Selamat sore';
+    return 'Selamat malam';
+  }
+
+  void _openDetail(Item item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ItemDetailScreen(
+          itemId: item.id,
+          onRequestRental: openItemRentalSheet,
+        ),
+      ),
+    );
+  }
+
+  void _openCategory(ItemCategory category) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CatalogScreen(initialCategoryId: category.id),
+      ),
+    );
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _categories = context.read<ItemService>().fetchCategories();
+    });
+    await context.read<ItemProvider>().loadItems();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: RentalStore.instance,
-      builder: (context, _) {
-        final store = RentalStore.instance;
-        final user = store.currentUser;
-        final itemProvider = context.watch<ItemProvider>();
-        final items = itemProvider.allItems;
-        final activeOrders = store.orders
-            .where((o) => o.status != OrderStatus.finished)
-            .length;
+    final auth = context.watch<AuthProvider>();
+    final itemProvider = context.watch<ItemProvider>();
+    final items = itemProvider.allItems;
+    final username = auth.username;
+    final displayName =
+        auth.isAuthenticated && username != null && username.isNotEmpty
+            ? username
+            : 'Tamu';
+    Item? bannerItem;
+    for (final candidate in items) {
+      if (candidate.imageUrl.isNotEmpty) {
+        bannerItem = candidate;
+        break;
+      }
+    }
 
-        final displayName = (user != null && user.fullName.isNotEmpty)
-            ? user.fullName
-            : (user != null && user.username.isNotEmpty
-                  ? user.username
-                  : 'Pengguna');
-
-        return SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
-              // Header sambutan
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Halo,',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          displayName,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => openItemForm(context),
-                    tooltip: 'Tambah Barang',
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surfaceSoft,
-                      foregroundColor: AppColors.primary,
-                    ),
-                    icon: const Icon(Icons.add_rounded),
-                  ),
-                ],
+    return SafeArea(
+      child: RefreshIndicator(
+        color: AppColors.primary,
+        backgroundColor: AppColors.surface,
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          children: [
+            Text(
+              '${_greeting()}, $displayName 👋',
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(height: 18),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Mau sewa apa hari ini?',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            _SearchBarButton(onTap: () => widget.onSwitchTab(1)),
+            const SizedBox(height: 24),
+            const _SectionTitle(title: 'Kategori'),
+            const SizedBox(height: 12),
+            FutureBuilder<List<ItemCategory>>(
+              future: _categories,
+              builder: (context, state) {
+                final categories = state.data ?? const <ItemCategory>[];
+                if (state.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    height: 84,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (categories.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                final shown = categories.take(4).toList();
+                return Row(
+                  children: [
+                    for (var i = 0; i < 4; i++) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(
+                        child: i < shown.length
+                            ? _CategoryTile(
+                                category: shown[i],
+                                onTap: () => _openCategory(shown[i]),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+            _PromoBanner(
+              item: bannerItem,
+              onTap: () => widget.onSwitchTab(1),
+            ),
+            const SizedBox(height: 24),
+            _SectionTitle(
+              title: 'Pilihan untukmu',
+              actionLabel: items.isEmpty ? null : 'Lihat semua',
+              onAction: () => widget.onSwitchTab(1),
+            ),
+            const SizedBox(height: 12),
+            if (items.isEmpty && itemProvider.isLoading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (items.isEmpty && itemProvider.errorMessage != null)
+              EmptyStateCard(
+                icon: Icons.cloud_off_outlined,
+                title: 'Barang gagal dimuat',
+                subtitle: itemProvider.errorMessage!,
+                actionLabel: 'Coba lagi',
+                onAction: itemProvider.loadItems,
+              )
+            else if (items.isEmpty)
+              const EmptyStateCard(
+                icon: Icons.inventory_2_outlined,
+                title: 'Belum ada barang tersedia',
+                subtitle: 'Barang yang disewakan akan muncul di sini.',
+              )
+            else
+              ItemGrid(
+                items: items.take(4).toList(),
+                onTapItem: _openDetail,
+                shrinkWrap: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-              // Banner utama
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+class _SearchBarButton extends StatelessWidget {
+  const _SearchBarButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: AppColors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Cari barang yang kamu butuhkan',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 14,
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(20),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, this.actionLabel, this.onAction});
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        if (actionLabel != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            child: Text(
+              '$actionLabel ›',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({required this.category, required this.onTap});
+
+  final ItemCategory category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+          child: Column(
+            children: [
+              Icon(
+                categoryIcon(category.name),
+                color: AppColors.primary,
+                size: 24,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PromoBanner extends StatelessWidget {
+  const _PromoBanner({required this.item, required this.onTap});
+
+  final Item? item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bannerItem = item;
+    return Material(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Sewalayan',
+                    Text(
+                      'SEWA LEBIH HEMAT',
                       style: TextStyle(
                         color: AppColors.accent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Sewa kebutuhan harian lebih praktis & hemat',
+                    SizedBox(height: 8),
+                    Text(
+                      'Barang bagus,\nharga bersahabat.',
                       style: TextStyle(
                         color: AppColors.onPrimary,
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        height: 1.3,
+                        height: 1.25,
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        _MiniStatBadge(
-                          label: 'Barang',
-                          value: '${items.length}',
-                        ),
-                        const SizedBox(width: 10),
-                        _MiniStatBadge(
-                          label: 'Sewa Aktif',
-                          value: '$activeOrders',
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
-
-              // Aksi cepat
-              Row(
-                children: [
-                  Expanded(
-                    child: _QuickActionTile(
-                      icon: Icons.add_box_outlined,
-                      label: 'Tambah Barang',
-                      onTap: () => openItemForm(context),
-                    ),
+              if (bannerItem != null) ...[
+                const SizedBox(width: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 96,
+                    height: 96,
+                    child: ItemImage(item: bannerItem, iconSize: 32),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickActionTile(
-                      icon: Icons.search_rounded,
-                      label: 'Cari Katalog',
-                      onTap: () => onSwitchTab(1),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickActionTile(
-                      icon: Icons.receipt_long_outlined,
-                      label: 'Pesanan',
-                      onTap: () => onSwitchTab(2),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Daftar barang terbaru
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Barang Terbaru',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (items.isNotEmpty)
-                    TextButton(
-                      onPressed: () => onSwitchTab(1),
-                      child: const Text('Lihat Semua'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              if (items.isEmpty && itemProvider.isLoading)
-                const Center(child: CircularProgressIndicator())
-              else if (items.isEmpty && itemProvider.errorMessage != null)
-                EmptyStateCard(
-                  icon: Icons.cloud_off_outlined,
-                  title: 'Barang gagal dimuat',
-                  subtitle: itemProvider.errorMessage!,
-                  actionLabel: 'Coba lagi',
-                  onAction: itemProvider.loadItems,
-                )
-              else if (items.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.inventory_2_outlined,
-                  title: 'Belum ada barang tersedia',
-                  subtitle: 'Tambahkan barang sewaan pertamamu langsung lewat form di aplikasi ini.',
-                  actionLabel: 'Tambah Barang',
-                  onAction: () => openItemForm(context),
-                )
-              else
-                ...items
-                    .take(4)
-                    .map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: ItemCard(
-                          item: item,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ItemDetailScreen(
-                                  itemId: item.id,
-                                  onRequestRental: openItemRentalSheet,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                ),
+              ],
             ],
           ),
-        );
-      },
-    );
-  }
-}
-
-class _MiniStatBadge extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _MiniStatBadge({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.onPrimary,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.onPrimaryMuted,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuickActionTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.primary, size: 22),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
         ),
       ),
     );

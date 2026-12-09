@@ -8,7 +8,10 @@ import '../../../core/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../auth/auth_provider.dart';
-import '../../feedback/widgets/feedback_menu.dart';
+import '../../feedback/feedback_service.dart';
+import '../../feedback/screens/report.dart';
+import '../../feedback/screens/review.dart';
+import '../../items/item_provider.dart';
 import '../profile_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -18,18 +21,31 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
+typedef _ActivitySummary = ({int reviews, int reports});
+
 class _ProfileScreenState extends State<ProfileScreen> {
   String? _loadedToken;
+  Future<_ActivitySummary>? _activity;
 
   Future<void> _loadProfile(String token) async {
     final profileProvider = context.read<ProfileProvider>();
     final auth = context.read<AuthProvider>();
+    setState(() => _activity = _loadActivity(token));
     await profileProvider.loadMyProfile(token);
     if (!mounted) return;
     if (profileProvider.isSessionExpired) {
       await auth.expireSession();
       profileProvider.clear();
     }
+  }
+
+  Future<_ActivitySummary> _loadActivity(String token) async {
+    final service = FeedbackService(apiClient: context.read<ApiClient>());
+    final results = await Future.wait([
+      service.fetchReviews(token: token, mine: true),
+      service.fetchMyReports(token: token),
+    ]);
+    return (reviews: results[0].length, reports: results[1].length);
   }
 
   Future<void> _logout() async {
@@ -53,24 +69,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     }
 
-    final profile = profileProvider.profile;
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Profil',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        actions: [
-          if (auth.isAuthenticated && profile != null)
-            IconButton(
-              tooltip: 'Ubah Profil',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _showProfileForm(context, profile),
-            ),
-        ],
-      ),
-      body: _buildBody(context, auth, profileProvider),
+      body: SafeArea(child: _buildBody(context, auth, profileProvider)),
     );
   }
 
@@ -121,75 +121,107 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
 
+    final ownedItems = context
+        .watch<ItemProvider>()
+        .allItems
+        .where((item) => item.ownerUsername == profile.username)
+        .length;
+
     return RefreshIndicator(
       color: AppColors.primary,
       backgroundColor: AppColors.surface,
       onRefresh: () => _loadProfile(auth.token!),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          _ProfileHeaderCard(profile: profile),
-          if (profile.bio.trim().isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _SectionCard(
-              title: 'Tentang Saya',
-              child: Text(
-                profile.bio,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                  height: 1.5,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _SectionCard(
-            title: 'Info Akun',
-            child: Column(
-              children: [
-                _ProfileInfoRow(
-                  icon: Icons.phone_outlined,
-                  label: 'No. Telepon',
-                  value: profile.phoneNumber ?? '-',
-                ),
-                const Divider(color: AppColors.divider, height: 24),
-                _ProfileInfoRow(
-                  icon: Icons.location_on_outlined,
-                  label: 'Lokasi',
-                  value: profile.location.isEmpty ? '-' : profile.location,
-                ),
-                const Divider(color: AppColors.divider, height: 24),
-                _ProfileInfoRow(
-                  icon: Icons.calendar_today_outlined,
-                  label: 'Bergabung',
-                  value: _formatDate(profile.createdAt),
-                ),
-              ],
-            ),
+          _ProfileHeaderCard(
+            profile: profile,
+            onEdit: () => _showProfileForm(context, profile),
           ),
-          const SizedBox(height: 16),
-          const FeedbackMenuCard(),
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: () => _showProfileForm(context, profile),
-            icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Ubah Profil'),
-          ),
+          const SizedBox(height: 24),
+          const _GroupTitle('Ringkasan akun', large: true),
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _logout,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              side: const BorderSide(color: AppColors.dangerSoft),
+          FutureBuilder<_ActivitySummary>(
+            future: _activity,
+            builder: (context, state) {
+              final summary = state.data;
+              final loading = state.connectionState == ConnectionState.waiting;
+              String show(int? value) =>
+                  loading ? '…' : (value == null ? '-' : '$value');
+              return _StatsCard(
+                stats: [
+                  (value: '$ownedItems', label: 'Barang'),
+                  (value: show(summary?.reviews), label: 'Ulasan'),
+                  (value: show(summary?.reports), label: 'Laporan'),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          _BioCallout(
+            bio: profile.bio,
+            onTap: () => _showProfileForm(context, profile),
+          ),
+          const SizedBox(height: 24),
+          const _GroupTitle('AKUN'),
+          const SizedBox(height: 8),
+          _MenuTile(
+            icon: Icons.badge_outlined,
+            title: 'Data diri',
+            subtitle: _contactSummary(profile),
+            onTap: () => _showProfileForm(context, profile),
+          ),
+          const SizedBox(height: 8),
+          _MenuTile(
+            icon: Icons.photo_camera_outlined,
+            title: 'Foto profil',
+            subtitle: profile.hasProfilePicture
+                ? 'Ganti atau hapus foto profil'
+                : 'Tambahkan foto profil',
+            onTap: () => _showProfileForm(context, profile),
+          ),
+          const SizedBox(height: 20),
+          const _GroupTitle('AKTIVITAS'),
+          const SizedBox(height: 8),
+          _MenuTile(
+            icon: Icons.star_outline_rounded,
+            title: 'Ulasan Saya',
+            subtitle: 'Beri rating untuk sewa yang sudah selesai',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ReviewPage()),
             ),
-            icon: const Icon(Icons.logout_rounded, size: 18),
-            label: const Text('Keluar'),
+          ),
+          const SizedBox(height: 8),
+          _MenuTile(
+            icon: Icons.flag_outlined,
+            title: 'Laporan Saya',
+            subtitle: 'Laporkan masalah barang atau pengguna',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ReportPage()),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const _GroupTitle('LAINNYA'),
+          const SizedBox(height: 8),
+          _MenuTile(
+            icon: Icons.logout_rounded,
+            title: 'Keluar',
+            subtitle: 'Keluar dari akun ini',
+            danger: true,
+            onTap: _logout,
           ),
         ],
       ),
     );
+  }
+
+  static String _contactSummary(Profile profile) {
+    final parts = [
+      if (profile.phoneNumber != null) profile.phoneNumber!,
+      if (profile.location.isNotEmpty) profile.location,
+    ];
+    return parts.isEmpty ? 'Atur nomor telepon, lokasi, dan bio' : parts.join(' · ');
   }
 
   Future<void> _showProfileForm(BuildContext context, Profile profile) {
@@ -203,84 +235,117 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (_) => _ProfileFormSheet(profile: profile),
     );
   }
+}
 
-  static String _formatDate(DateTime? date) {
-    if (date == null) return '-';
-    const months = [
-      'Januari',
-      'Februari',
-      'Maret',
-      'April',
-      'Mei',
-      'Juni',
-      'Juli',
-      'Agustus',
-      'September',
-      'Oktober',
-      'November',
-      'Desember',
-    ];
-    final local = date.toLocal();
-    return '${local.day} ${months[local.month - 1]} ${local.year}';
-  }
+String _formatJoinDate(DateTime? date) {
+  if (date == null) return '';
+  const months = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+  final local = date.toLocal();
+  return '${months[local.month - 1]} ${local.year}';
 }
 
 class _ProfileHeaderCard extends StatelessWidget {
-  const _ProfileHeaderCard({required this.profile});
+  const _ProfileHeaderCard({required this.profile, required this.onEdit});
 
   final Profile profile;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
+    final joined = _formatJoinDate(profile.createdAt);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ProfileAvatar(profile: profile, radius: 30),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.username,
-                  style: const TextStyle(
-                    color: AppColors.onPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+          Row(
+            children: [
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
                 ),
-                if (profile.location.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 14,
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: _ProfileAvatar(profile: profile, radius: 28),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profile.username,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.onPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      profile.location.isEmpty
+                          ? 'Pengguna Sewalayan'
+                          : profile.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         color: AppColors.onPrimaryMuted,
+                        fontSize: 12,
                       ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          profile.location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.onPrimaryMuted,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Ubah Profil',
+                onPressed: onEdit,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: AppColors.onPrimary,
+                  size: 20,
+                ),
+              ),
+            ],
           ),
+          if (joined.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                'Bergabung sejak $joined',
+                style: const TextStyle(
+                  color: AppColors.onPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -326,78 +391,181 @@ class _ProfileAvatar extends StatelessWidget {
   }
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.text, {this.large = false});
 
-  final String title;
-  final Widget child;
+  final String text;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: large ? AppColors.textPrimary : AppColors.textSecondary,
+        fontSize: large ? 16 : 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: large ? 0 : 0.6,
+      ),
+    );
+  }
+}
+
+class _StatsCard extends StatelessWidget {
+  const _StatsCard({required this.stats});
+
+  final List<({String value, String label})> stats;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+          for (final stat in stats)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    stat.value,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    stat.label,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          child,
         ],
       ),
     );
   }
 }
 
-class _ProfileInfoRow extends StatelessWidget {
-  const _ProfileInfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+class _BioCallout extends StatelessWidget {
+  const _BioCallout({required this.bio, required this.onTap});
 
-  final IconData icon;
-  final String label;
-  final String value;
+  final String bio;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppColors.primary),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
+    final hasBio = bio.trim().isNotEmpty;
+    return Material(
+      color: AppColors.surfaceSoft,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.auto_awesome_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  hasBio ? bio : 'Lengkapi bio supaya penyewa lebih percaya',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textPrimary,
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? AppColors.danger : AppColors.textPrimary;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: color),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
