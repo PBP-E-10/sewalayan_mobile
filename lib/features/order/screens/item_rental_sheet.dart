@@ -116,7 +116,9 @@ class _RentItemSheetState extends State<_RentItemSheet> {
       navigator.pop();
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Pengajuan sewa terkirim! Menunggu persetujuan pemilik.'),
+          content: Text(
+            'Pengajuan sewa terkirim! Menunggu persetujuan pemilik.',
+          ),
         ),
       );
     } on ApiException catch (e) {
