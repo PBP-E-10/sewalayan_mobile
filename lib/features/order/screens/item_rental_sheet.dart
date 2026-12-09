@@ -1,26 +1,50 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/api_client.dart';
+import '../../../core/api_exception.dart';
 import '../../../core/models/rental_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shared_widgets.dart';
 import '../../items/item_adapters.dart';
 import '../../items/item_model.dart';
+import '../../auth/auth_provider.dart';
+import '../../order/order_service.dart';
 
 Future<void> openItemRentalSheet(BuildContext context, Item item) {
+  final token = context.read<AuthProvider>().token;
+  if (token == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Silakan login untuk menyewa barang.')),
+    );
+    return Future.value();
+  }
+  final service = OrderService(apiClient: context.read<ApiClient>());
+
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => _RentItemSheet(item: item.toRentalItem()),
+    builder: (_) => _RentItemSheet(
+      item: item.toRentalItem(),
+      service: service,
+      token: token,
+    ),
   );
 }
 
 class _RentItemSheet extends StatefulWidget {
   final RentalItem item;
+  final OrderService service;
+  final String token;
 
-  const _RentItemSheet({required this.item});
+  const _RentItemSheet({
+    required this.item,
+    required this.service,
+    required this.token,
+  });
 
   @override
   State<_RentItemSheet> createState() => _RentItemSheetState();
@@ -72,23 +96,34 @@ class _RentItemSheetState extends State<_RentItemSheet> {
     }
   }
 
-  void _confirmRent() {
-    final order = RentalOrder(
-      id: 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      item: widget.item,
-      startDate: _startDate,
-      endDate: _endDate,
-      totalPrice: _totalPrice,
-      status: OrderStatus.berlangsung,
-    );
+  bool _submitting = false;
 
-    RentalStore.instance.addOrder(order);
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pesanan berhasil dibuat! Cek di tab Pesanan.'),
-      ),
-    );
+  Future<void> _confirmRent() async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
+
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    try {
+      final order = await widget.service.createOrder(
+        itemId: widget.item.id,
+        takenAt: _startDate,
+        returnedAt: _endDate,
+        token: widget.token,
+      );
+      RentalStore.instance.addOrder(order);
+      navigator.pop();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Pengajuan sewa terkirim! Menunggu persetujuan pemilik.'),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   @override
@@ -170,8 +205,8 @@ class _RentItemSheetState extends State<_RentItemSheet> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _confirmRent,
-              child: const Text('Konfirmasi Sewa'),
+              onPressed: _submitting ? null : _confirmRent,
+              child: Text(_submitting ? 'Mengirim...' : 'Ajukan Sewa'),
             ),
           ),
         ],
